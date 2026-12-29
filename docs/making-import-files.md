@@ -1,6 +1,6 @@
 # Making import files with an AI
 
-An import file is one JSON file with one or more consoles: their sections, downloads, presets and texts. You can write it by hand or let an AI write it, and then import it in the panel of the AIO Downloader. This guide is for version 0.1.4 and newer.
+An import file is one JSON file with one or more consoles: their sections, downloads, presets and texts. You can write it by hand or let an AI write it, and then import it in the panel of the AIO Downloader.
 
 ## For you: how it works
 
@@ -86,7 +86,7 @@ An `id` has small letters, numbers and `-`, starts with a letter or number, and 
 | `skipOuter` | `false` | `true` if the archive has one folder around everything that should not be in the zip. |
 | `rules` | keep all | Which files stay, and where they go, see below. |
 
-Several downloads can share one card, for example an app as `.3dsx` and as `.cia`. Make each a download of its own, with its own `name`, `icon`, `sources` and `folder`. The first one has no `card`, and each other one has the `id` of the first one as its `card`. Visitors then see them next to each other with one tick, and get all of them. A preset with one of them has all of them. This needs version 0.1.6.
+Several downloads can share one card, for example an app as `.3dsx` and as `.cia`. Make each a download of its own, with its own `name`, `icon`, `sources` and `folder`. The first one has no `card`, and each other one has the `id` of the first one as its `card`. Visitors then see them next to each other with one tick, and get all of them. A preset with one of them has all of them.
 
 ```text
 { "id": "checkpoint", "name": "Checkpoint", ... }, { "id": "checkpoint-cia", "name": "Checkpoint (CIA)", "card": "checkpoint", ... }
