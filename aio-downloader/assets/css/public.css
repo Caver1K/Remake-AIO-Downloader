@@ -1,0 +1,204 @@
+/*
+ * In the look of funkyscott47.com: panels of dark glass in front of a galaxy. If the site around it has the
+ * colors of that design (--g-...), they are used, and its background shines through. Any other site gets a
+ * galaxy inside the panel itself.
+ */
+.aio {
+	--aio-text: var(--g-text, #eceaff);
+	--aio-muted: var(--g-muted, #a9a4cf);
+	--aio-accent: var(--g-accent, #ffd54a);
+	--aio-mark: var(--aio-accent); /* Borders and ticks. */
+	--aio-link: var(--aio-accent);
+	--aio-link-hover: #fff;
+	--aio-line: var(--g-border, rgb(255 255 255 / .14));
+	--aio-surface: rgb(255 255 255 / .06);
+	--aio-back: var(--g-glass, radial-gradient(90% 70% at 95% 85%, #2f1a72, transparent 75%), radial-gradient(80% 60% at 5% 5%, #14285f, transparent 75%), #0b0920);
+	--aio-shade: rgb(12 10 32 / .7); /* So texts stay readable on any picture behind the glass. */
+	--aio-bar: rgb(22 18 48 / .82);
+	--aio-solid: #16122f;
+	--aio-warn: #ff9f5a;
+	color-scheme: dark;
+	position: relative;
+	isolation: isolate;
+	box-sizing: border-box;
+	padding: clamp(12px, 3vw, 20px);
+	border-radius: 20px;
+	color: var(--aio-text);
+	text-align: start;
+	overflow-wrap: anywhere;
+}
+/* On its own layer, because a blur on .aio itself would change where the tutorial is placed. */
+.aio::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--aio-line); border-radius: inherit; box-shadow: 0 8px 32px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .08); background: linear-gradient(var(--aio-shade), var(--aio-shade)), var(--aio-back); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); }
+.aio :is(h2, h3, legend, label) { color: var(--aio-text); }
+.aio a { color: var(--aio-link); }
+.aio a:hover { color: var(--aio-link-hover); }
+.aio-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 1em; }
+.aio .aio-head h2 { margin: 0; }
+.aio [hidden] { display: none !important; }
+.aio p { color: inherit; margin: 0 0 .75em; }
+.aio h2 { margin: 0 0 .6em; }
+
+.aio-card, .aio-item {
+	background: var(--aio-surface);
+	border: 1px solid var(--aio-line);
+	border-radius: 14px;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / .06);
+}
+.aio-card { padding: 16px 20px; }
+
+.aio button {
+	font: inherit;
+	line-height: 1.3;
+	padding: .5em 1.1em;
+	border: 1px solid var(--aio-line);
+	border-radius: 999px;
+	background: var(--aio-surface);
+	color: inherit;
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+}
+/* Themes give buttons their own colors under the mouse. */
+.aio button:is(:hover, :focus) { background: var(--aio-surface); color: inherit; }
+.aio button:hover:not(:disabled) { border-color: var(--aio-mark); }
+.aio button:disabled { opacity: .5; cursor: default; }
+.aio button.aio-download { background: var(--aio-accent); border-color: transparent; color: #1a1500; font-weight: 600; }
+.aio :is(button, select, input, a, summary, pre):focus-visible { outline: 3px solid var(--aio-mark); outline-offset: 2px; }
+
+.aio-banner { padding: 10px 16px; border: 2px dashed var(--aio-mark); border-radius: 14px; }
+.aio-back { display: inline-block; margin-bottom: 12px; }
+
+.aio-consoles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; }
+.aio .aio-consoles a { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; padding: 24px; color: inherit; font-size: 1.15em; text-decoration: none; }
+.aio-consoles a:hover { border-color: var(--aio-mark); }
+.aio-console-icon { max-height: 96px; }
+.aio-console-text { text-align: center; }
+.aio-console-text .aio-description { display: block; margin-top: 6px; font-size: .8em; line-height: 1.4; }
+.aio p.aio-about { margin: 0 0 20px; color: var(--aio-muted); }
+
+.aio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
+/* Presets at the side, or above the list if there is little room. */
+.aio-page { container-type: inline-size; }
+.aio-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 28px; }
+.aio-side { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 8px; align-content: start; }
+.aio-side h3 { grid-column: 1 / -1; margin: 0; font-size: 1.15em; }
+.aio-side .aio-preset { display: grid; gap: 2px; padding: 10px 16px; border-radius: 14px; text-align: start; }
+.aio-clear { display: grid; gap: 8px; align-content: start; }
+.aio-preset-name { font-weight: 600; }
+.aio-side .aio-preset[aria-pressed=true] { border-color: var(--aio-mark); background: color-mix(in srgb, var(--aio-accent) 16%, transparent); }
+@container (min-width: 540px) {
+	.aio-columns { grid-template-columns: clamp(170px, 24%, 230px) minmax(0, 1fr); }
+	.aio-side { position: sticky; top: 48px; grid-template-columns: minmax(0, 1fr); align-self: start; }
+}
+.aio-choice { max-width: 100%; }
+.aio-choice select { width: auto; max-width: calc(100% - 4px); min-height: 0; margin-left: 4px; padding: .4em 2em .4em .8em; border: 1px solid var(--aio-line); border-radius: 10px; background-color: var(--aio-surface); color: inherit; font: inherit; }
+.aio-choice option { background: var(--aio-solid); color: var(--aio-text); }
+
+.aio button.aio-browse { border-color: var(--aio-mark); font-weight: 600; }
+.aio-section { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
+.aio-section legend { padding: 0; margin-bottom: 10px; font-size: 1.15em; font-weight: 600; }
+.aio-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
+.aio-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; cursor: pointer; }
+.aio-item:hover { border-color: color-mix(in srgb, var(--aio-mark) 60%, transparent); }
+.aio-item:has(input:checked) { border-color: var(--aio-mark); background: color-mix(in srgb, var(--aio-accent) 12%, transparent); }
+.aio .aio-item input { appearance: none; flex: none; display: grid; place-content: center; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; border: 2px solid #a49fce; border-radius: 6px; background: rgb(8 6 24 / .55); cursor: inherit; }
+.aio .aio-item input::before { content: none; }
+.aio .aio-item input:checked { border-color: var(--aio-mark); background: var(--aio-mark); }
+.aio .aio-item input:checked::after { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid #1a1500; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.aio .aio-item input:disabled { opacity: .5; }
+.aio-icon { flex: none; width: 64px; height: 24px; margin-top: 2px; object-fit: contain; border-radius: 4px; }
+.aio-item-text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.aio-item-name { font-weight: 600; }
+/* Several downloads on one card: next to each other, or below each other where there is no room. The outer lines are cut off. */
+.aio-parts { display: flex; flex: 1; flex-wrap: wrap; min-width: 0; margin: -12px 0; overflow: hidden; }
+.aio-part { box-sizing: border-box; display: flex; flex: 1 1 150px; flex-wrap: wrap; align-content: flex-start; gap: 4px 12px; min-width: 0; margin: -1px 0 0 -1px; padding: 13px 13px 12px; border: solid var(--aio-line); border-width: 1px 0 0 1px; }
+.aio-part .aio-icon { width: auto; max-width: 64px; }
+.aio-part .aio-item-text { flex: 1 1 100px; }
+@container (min-width: 870px) {
+	.aio-item:has(.aio-parts) { grid-column: span 2; }
+}
+.aio-version, .aio-description { font-size: .875em; font-weight: 400; color: var(--aio-muted); }
+.aio-nand { justify-self: start; padding: 1px 8px; border: 1px solid var(--aio-warn); border-radius: 10px; color: var(--aio-warn); font-size: .75em; }
+
+/* The bar stays in view. "I'm lost" sits on top of it, so it never covers a button. */
+.aio-bottom { position: sticky; bottom: 12px; z-index: 5; display: grid; gap: 8px; pointer-events: none; }
+.aio-bottom > * { pointer-events: auto; }
+.aio button.aio-lost { justify-self: end; border-color: var(--aio-mark); background: var(--aio-solid); color: var(--aio-text); box-shadow: 0 2px 10px rgb(0 0 0 / .35); }
+.aio button.aio-lost-left { justify-self: start; }
+.aio-bar { background: var(--aio-bar); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.aio-bar :is(.aio-status, .aio-note) { flex-basis: 100%; margin: 0; }
+:is(.aio-bar, .aio-section) :is(.aio-status, .aio-note):empty { display: none; }
+.aio p.aio-note { color: var(--aio-muted); font-size: .875em; }
+.aio-progress { display: flex; flex-basis: 100%; align-items: center; gap: 12px; }
+.aio-progress progress { appearance: none; flex: 1; min-width: 0; height: 12px; border: 1px solid var(--aio-line); border-radius: 999px; overflow: hidden; background: var(--aio-surface); }
+.aio-progress ::-webkit-progress-bar { background: none; }
+.aio-progress ::-webkit-progress-value { background: var(--aio-accent); }
+.aio-progress ::-moz-progress-bar { background: var(--aio-accent); }
+.aio-percent { min-width: 6em; font-variant-numeric: tabular-nums; }
+.aio-amount { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.aio p.aio-only-heard { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.aio-count { margin-right: auto; }
+.aio-failures { flex-basis: 100%; }
+.aio-failures:empty { display: none; }
+.aio-bar:has(.aio-failure) { border-color: var(--aio-warn); }
+.aio-failure ul { max-height: 30vh; margin: 0 0 12px; padding: 0 0 0 1.2em; overflow: auto; overflow-wrap: anywhere; }
+.aio-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.aio-log-box { margin-top: 16px; }
+.aio-log-box summary { cursor: pointer; margin-bottom: 8px; }
+.aio-log { max-height: 320px; margin: 10px 0 0; padding: 12px; overflow: auto; border: 1px solid var(--aio-line); border-radius: 10px; background: #0b0a17; color: #dcd9f2; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aio-log-warning { color: #ffd54a; }
+.aio-log-error { color: #ff9b8a; }
+
+.aio-next { margin-top: 16px; }
+.aio-next h3 { margin: 0 0 .5em; }
+.aio-next ol { margin: 0; padding-inline-start: 1.4em; }
+.aio-next li { margin-bottom: .5em; }
+.aio-next li, .aio .aio-tour-card p { white-space: pre-line; }
+.aio p.aio-made-by { margin: 24px 0 0; color: var(--aio-muted); font-size: .75em; text-align: center; }
+.aio p.aio-kept { margin-top: 16px; color: var(--aio-muted); font-size: .875em; }
+
+/* The window with the whole Open Shop Channel. Only its list scrolls. */
+.aio-shop { box-sizing: border-box; width: min(1000px, calc(100vw - 24px)); height: min(860px, calc(100dvh - 24px)); max-width: none; max-height: none; margin: auto; padding: clamp(12px, 3vw, 24px); border: 1px solid var(--aio-line); border-radius: 20px; background: var(--aio-solid); color: var(--aio-text); overflow: hidden; }
+.aio-shop[open] { display: flex; flex-direction: column; }
+.aio-shop::backdrop { background: rgb(0 0 0 / .7); }
+.aio-shop .aio-head { flex-wrap: nowrap; margin-bottom: 8px; }
+.aio-shop-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.aio-shop-filters :is(input, select) { box-sizing: border-box; width: auto; min-width: 0; height: auto; min-height: 0; margin: 0; padding: .45em .8em; border: 1px solid var(--aio-line); border-radius: 10px; background-color: var(--aio-surface); color: inherit; font: inherit; }
+.aio-shop-filters input { flex: 1 1 200px; }
+.aio-shop-filters select { flex: 0 1 auto; padding-right: 2em; }
+.aio-shop-filters option { background: var(--aio-solid); color: var(--aio-text); }
+.aio p.aio-shop-found { margin: 10px 0; color: var(--aio-muted); font-size: .875em; }
+.aio-shop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); grid-auto-rows: max-content; gap: 10px; flex: 1; min-height: 0; padding: 3px; overflow: auto; overscroll-behavior: contain; }
+.aio-shop-list .aio-item input { scroll-margin: 20px; }
+
+/* The tutorial, on top of a darkened page. */
+.aio-tour { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--aio-text); }
+.aio-tour::backdrop { background: none; }
+.aio-tour-light { position: fixed; border-radius: 14px; box-shadow: 0 0 0 200vmax rgb(0 0 0 / .72); outline: 3px solid var(--aio-accent); }
+.aio-tour-nothing { top: 50%; left: 50%; width: 0; height: 0; outline: 0; }
+.aio-tour-card { position: fixed; box-sizing: border-box; width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 18px 20px; overflow: auto; border: 1px solid var(--aio-line); border-radius: 14px; background: var(--aio-solid); box-shadow: 0 6px 30px rgb(0 0 0 / .5); }
+.aio .aio-tour-card h3 { margin: 0 0 .4em; font-size: 1.15em; }
+.aio .aio-tour-card h3:focus { outline: 0; }
+.aio .aio-tour-card .aio-tour-count { margin: 0 0 .2em; font-size: .8em; opacity: .75; }
+.aio .aio-tour-close { margin-inline-start: auto; }
+.aio-tour-card :is(p, ul):empty { display: none; }
+/* Scrolls by itself, so the buttons below it are always there. */
+.aio .aio-tour-times { max-height: min(260px, 32vh); margin: 0 0 14px; padding: 0; overflow: auto; list-style: none; }
+.aio .aio-tour-times li { display: flex; gap: 10px; margin: 0; padding: 3px 0; }
+.aio-tour-times span { flex: none; min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; opacity: .8; }
+
+/* Fingers need more room than a mouse. */
+@media (pointer: coarse) {
+	.aio button, .aio-choice select, .aio-shop-filters :is(input, select) { min-height: 44px; }
+}
+/* With the colors of the system, such as high contrast in Windows, a background is not drawn. */
+@media (forced-colors: active) {
+	.aio-progress ::-webkit-progress-value { background: Highlight; forced-color-adjust: none; }
+	.aio-progress ::-moz-progress-bar { background: Highlight; forced-color-adjust: none; }
+	.aio .aio-item input { appearance: auto; }
+	.aio .aio-item input:checked::after { content: none; }
+}
+
+/* So a tick that gets the focus with the keyboard is not hidden behind the bar. */
+.aio-item input { scroll-margin: 90px 0 230px; }

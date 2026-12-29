@@ -1,0 +1,13 @@
+# Changelog
+
+The release on GitHub shows the part of its version.
+
+## 1.0.0
+
+The first public version.
+
+- **Visitors choose every app themselves** and get one zip that goes straight onto the SD card, always with the newest versions.
+- **Premade lists** for Wii, Wii U and vWii. Any other console can be added in the panel.
+- **Everything is made in WordPress:** consoles, sections, downloads, presets, texts and the tutorial, without any code.
+- **Little traffic:** files come straight from their hosts where possible. The others go through the site, with stored copies and limits.
+- **Updates** appear under **Plugins**, like for every other plugin.

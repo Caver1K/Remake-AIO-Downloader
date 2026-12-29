@@ -1,0 +1,481 @@
+{
+	"name": "Wii U",
+	"description": "For the Wii U itself.",
+	"icon": "",
+	"visible": true,
+	"zipName": "Wii-U-AIO",
+	"sdCard": false,
+	"shopBrowser": false,
+	"shopTitle": "",
+	"shopUrl": "",
+	"shopProxy": false,
+	"help": {
+		"about": "",
+		"presets": "",
+		"downloads": "",
+		"system": "",
+		"model": "",
+		"zip": "",
+		"card": "",
+		"extract": "",
+		"backup": "",
+		"end": "",
+		"guideName": "",
+		"guideUrl": "",
+		"titles": {
+			"about": "",
+			"model": "",
+			"presets": "",
+			"downloads": "",
+			"system": "",
+			"zip": "",
+			"card": "",
+			"extract": "",
+			"end": ""
+		},
+		"hidden": [],
+		"chapters": [],
+		"next": {
+			"title": "",
+			"steps": []
+		}
+	},
+	"models": [
+		{
+			"id": "wii-u",
+			"name": "Wii U"
+		}
+	],
+	"sections": [
+		{
+			"id": "essentials",
+			"name": "Essentials"
+		},
+		{
+			"id": "homebrew",
+			"name": "Homebrew"
+		},
+		{
+			"id": "pc-tools",
+			"name": "PC tools"
+		}
+	],
+	"presets": [
+		{
+			"id": "standard-wii-u",
+			"name": "Standard Wii U setup",
+			"description": "Aroma and everything most people need",
+			"zipName": "",
+			"folder": "",
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			},
+			"items": [
+				"aroma",
+				"aroma-payloads",
+				"savemii",
+				"hb-app-store",
+				"ftpiiu",
+				"sdcafiine",
+				"bloopair",
+				"screenshot-plugin"
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "aroma",
+			"name": "Aroma",
+			"description": "The homebrew environment itself, with its updater and the PayloadLoader installer",
+			"icon": "",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "url",
+					"url": "https://aroma.foryour.cafe/api/download/base",
+					"proxy": true,
+					"fresh": false,
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "aroma-payloads",
+			"name": "Aroma boot files",
+			"description": "Starts Aroma from the browser of the Wii U. Has the EnvironmentLoader and the NAND backup tool",
+			"icon": "",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "url",
+					"url": "https://aroma.foryour.cafe/api/download?packages=environmentloader,wiiu-nanddumper-payload",
+					"proxy": true,
+					"fresh": true,
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "savemii",
+			"name": "SaveMii",
+			"description": "Backs up and restores save files of the Wii U and the vWii",
+			"icon": "https://wiiu.cdn.fortheusers.org/packages/SaveMiiProcessMod/icon.png",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "hbas",
+					"store": "wiiu",
+					"slug": "SaveMiiProcessMod",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"info.json",
+					"manifest.install"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "hb-app-store",
+			"name": "HB App Store",
+			"description": "Finds and installs more homebrew on the Wii U itself",
+			"icon": "https://wiiu.cdn.fortheusers.org/packages/appstore/icon.png",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "hbas",
+					"store": "wiiu",
+					"slug": "appstore",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"info.json",
+					"manifest.install"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "ftpiiu",
+			"name": "FTPiiU",
+			"description": "Opens the SD card from a PC over the network",
+			"icon": "",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "url",
+					"url": "https://aroma.foryour.cafe/api/download?packages=ftpiiu",
+					"proxy": true,
+					"fresh": true,
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "sdcafiine",
+			"name": "SDCafiine",
+			"description": "Plays game mods from the SD card",
+			"icon": "",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "url",
+					"url": "https://aroma.foryour.cafe/api/download?packages=sdcafiine",
+					"proxy": true,
+					"fresh": true,
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "bloopair",
+			"name": "Bloopair",
+			"description": "Connects controllers of other consoles over Bluetooth",
+			"icon": "https://wiiu.cdn.fortheusers.org/packages/Bloopair-Tiramisu/icon.png",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "hbas",
+					"store": "wiiu",
+					"slug": "Bloopair-Tiramisu",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"info.json",
+					"manifest.install",
+					"wiiu/environments/tiramisu/"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "screenshot-plugin",
+			"name": "Screenshot plugin",
+			"description": "Saves screenshots on the SD card",
+			"icon": "",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "url",
+					"url": "https://aroma.foryour.cafe/api/download?packages=screenshotplugin",
+					"proxy": true,
+					"fresh": true,
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "inkay",
+			"name": "Inkay",
+			"description": "Online play with Pretendo instead of the closed Nintendo Network",
+			"icon": "https://wiiu.cdn.fortheusers.org/packages/Inkay/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "hbas",
+					"store": "wiiu",
+					"slug": "Inkay",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"info.json",
+					"manifest.install"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "retroarch",
+			"name": "RetroArch",
+			"description": "Emulators for many older consoles",
+			"icon": "https://wiiu.cdn.fortheusers.org/packages/retroarch/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "hbas",
+					"store": "wiiu",
+					"slug": "retroarch",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"info.json",
+					"manifest.install"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "dumpling",
+			"name": "Dumpling",
+			"description": "Copies your own games and saves to the SD card or a USB drive",
+			"icon": "https://wiiu.cdn.fortheusers.org/packages/dumpling/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "hbas",
+					"store": "wiiu",
+					"slug": "dumpling",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"info.json",
+					"manifest.install"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "wii-vc-launch",
+			"name": "Wii VC Launch",
+			"description": "More options when starting the Wii mode and Wii games of the eShop",
+			"icon": "https://wiiu.cdn.fortheusers.org/packages/WiiVCLaunch/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "hbas",
+					"store": "wiiu",
+					"slug": "WiiVCLaunch",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"info.json",
+					"manifest.install"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "guiformat",
+			"name": "guiformat",
+			"description": "Formats large SD cards and USB drives as FAT32",
+			"icon": "",
+			"section": "pc-tools",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "PC Tools/guiformat",
+			"filename": "",
+			"sources": {
+				"windows": {
+					"type": "url",
+					"url": "https://ridgecrop.co.uk/guiformat.exe",
+					"proxy": true,
+					"fresh": false,
+					"unpack": false
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		}
+	]
+}

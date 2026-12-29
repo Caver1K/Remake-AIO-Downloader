@@ -1,0 +1,13 @@
+{
+  "name": "aio-downloader",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "imports": {
+    "#aio/*": "./aio-downloader/assets/js/core/*.js",
+    "#aio-admin/*": "./aio-downloader/assets/js/admin/*.js"
+  },
+  "scripts": {
+    "test": "node --test \"tests/js/*.test.js\""
+  }
+}

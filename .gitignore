@@ -1,0 +1,4 @@
+dev/.env
+dist/
+node_modules/
+.superpowers/

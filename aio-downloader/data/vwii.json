@@ -1,0 +1,772 @@
+{
+	"name": "vWii",
+	"description": "The Wii mode of a Wii U. Not for a normal Wii.",
+	"icon": "",
+	"visible": true,
+	"zipName": "vWii-AIO",
+	"sdCard": false,
+	"shopBrowser": true,
+	"shopTitle": "",
+	"shopUrl": "",
+	"shopProxy": false,
+	"help": {
+		"about": "",
+		"presets": "",
+		"downloads": "",
+		"system": "",
+		"model": "",
+		"zip": "",
+		"card": "",
+		"extract": "",
+		"backup": "",
+		"end": "",
+		"guideName": "",
+		"guideUrl": "",
+		"titles": {
+			"about": "",
+			"model": "",
+			"presets": "",
+			"downloads": "",
+			"system": "",
+			"zip": "",
+			"card": "",
+			"extract": "",
+			"end": ""
+		},
+		"hidden": [],
+		"chapters": [],
+		"next": {
+			"title": "",
+			"steps": []
+		}
+	},
+	"models": [
+		{
+			"id": "vwii",
+			"name": "vWii"
+		}
+	],
+	"sections": [
+		{
+			"id": "wii-u-side",
+			"name": "For the Wii U Menu (needs Aroma)"
+		},
+		{
+			"id": "essentials",
+			"name": "Essentials"
+		},
+		{
+			"id": "homebrew",
+			"name": "Homebrew"
+		},
+		{
+			"id": "pc-tools",
+			"name": "PC tools"
+		}
+	],
+	"presets": [
+		{
+			"id": "standard-vwii",
+			"name": "Standard vWii setup",
+			"description": "Everything most people need for the Wii mode of the Wii U",
+			"zipName": "",
+			"folder": "",
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			},
+			"items": [
+				"compat-title-installer",
+				"evwii",
+				"priiloader-wii-u-forwarder",
+				"usb-loader-gx",
+				"yawm-modmii-edition",
+				"nintendont",
+				"priiloader",
+				"load-priiloader",
+				"nanddumper-ios",
+				"d2x-cios-vwii",
+				"usb-loader-gx-forwarder-vwii",
+				"uneo-channel-booter"
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "compat-title-installer",
+			"name": "vWii Compat Title Installer",
+			"description": "Installs the Homebrew Channel on the vWii. Start it from the Wii U Menu",
+			"icon": "https://wiiu.cdn.fortheusers.org/packages/CompatTitleInstaller/icon.png",
+			"section": "wii-u-side",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "hbas",
+					"store": "wiiu",
+					"slug": "CompatTitleInstaller",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"info.json",
+					"manifest.install"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "evwii",
+			"name": "evWii",
+			"description": "Lets the power button switch the console off if a homebrew app freezes in the vWii",
+			"icon": "https://wiiu.cdn.fortheusers.org/packages/evWii/icon.png",
+			"section": "wii-u-side",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "hbas",
+					"store": "wiiu",
+					"slug": "evWii",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"info.json",
+					"manifest.install"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "priiloader-wii-u-forwarder",
+			"name": "Priiloader Wii U Forwarder",
+			"description": "Opens the Priiloader menu of the vWii from the Wii U Menu",
+			"icon": "",
+			"section": "wii-u-side",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "url",
+					"url": "https://github.com/DacoTaco/priiloader/releases/latest/download/PriiloaderWiiUForwarder.zip",
+					"proxy": true,
+					"fresh": false,
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "usb-loader-gx",
+			"name": "USB Loader GX",
+			"description": "Plays games from a USB drive or SD card",
+			"icon": "https://hbb1.oscwii.org/api/contents/usbloader_gx/icon.png",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "usbloader_gx",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "yawm-modmii-edition",
+			"name": "YAWM ModMii Edition",
+			"description": "Installs and removes WAD files",
+			"icon": "https://hbb1.oscwii.org/api/contents/yawmME/icon.png",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "yawmME",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "nintendont",
+			"name": "Nintendont",
+			"description": "Plays GameCube games",
+			"icon": "https://hbb1.oscwii.org/api/contents/Nintendont/icon.png",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "Nintendont",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "priiloader",
+			"name": "Priiloader",
+			"description": "Protects the vWii against many bricks and can start apps by itself",
+			"icon": "https://hbb1.oscwii.org/api/contents/priiloader/icon.png",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "priiloader",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [
+					"LICENSE"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "load-priiloader",
+			"name": "Load Priiloader",
+			"description": "Opens the Priiloader menu from the Homebrew Channel",
+			"icon": "https://hbb1.oscwii.org/api/contents/LoadPriiloader/icon.png",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "LoadPriiloader",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "nanddumper-ios",
+			"name": "nanddumper@IOS",
+			"description": "Makes a backup of the vWii itself. Use it before anything that writes to system memory",
+			"icon": "https://hbb1.oscwii.org/api/contents/nanddumper_ios/icon.png",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "nanddumper_ios",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "d2x-cios-vwii",
+			"name": "d2x cIOS v11 beta3 WADs for vWii",
+			"description": "Needed to play games from USB. Only for the vWii, never for a normal Wii. The files are in the wad folder",
+			"icon": "",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "Only for vWii",
+			"skipOuter": true,
+			"folder": "wad",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "drive",
+					"fileId": "1IOZA8dKE8Mh_nMI7YPRYIuHXekblQ5VH",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "usb-loader-gx-forwarder-vwii",
+			"name": "USB Loader GX forwarder WAD for vWii",
+			"description": "Adds a channel that starts USB Loader GX. The file is in the wad folder",
+			"icon": "",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "Only for vWii",
+			"skipOuter": false,
+			"folder": "wad",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "url",
+					"url": "https://raw.githubusercontent.com/wiidev/usbloadergx/updates/USBLoaderGX_forwarder%5BUNEO%5D_vWii.wad",
+					"proxy": false,
+					"fresh": false,
+					"unpack": false
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "uneo-channel-booter",
+			"name": "UNEO Channel Booter",
+			"description": "Lets Priiloader start the USB Loader GX forwarder channel",
+			"icon": "",
+			"section": "essentials",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "url",
+					"url": "https://sourceforge.net/projects/usbloadergx/files/Releases/Forwarders%20dols/UNEO%20Channel%20Booter%20for%20Priiloader.zip/download",
+					"proxy": true,
+					"fresh": false,
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-only",
+				"patterns": [
+					"uneoboot.dol"
+				],
+				"moves": []
+			}
+		},
+		{
+			"id": "system-channel-restorer",
+			"name": "System Channel Restorer",
+			"description": "Installs missing system channels again",
+			"icon": "https://hbb1.oscwii.org/api/contents/system-channel-restorer/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "system-channel-restorer",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "cleanrip",
+			"name": "CleanRip",
+			"description": "Makes backups of Wii discs",
+			"icon": "https://hbb1.oscwii.org/api/contents/CleanRip/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "CleanRip",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "savegame-manager-gx",
+			"name": "SaveGame Manager GX",
+			"description": "Backs up and restores save files and Miis",
+			"icon": "https://hbb1.oscwii.org/api/contents/SaveGame_Manager_GX/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "SaveGame_Manager_GX",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "csm-installer",
+			"name": "CSM-Installer",
+			"description": "Installs themes for the Wii Menu",
+			"icon": "https://hbb1.oscwii.org/api/contents/csm-installer/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "csm-installer",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "riivolution",
+			"name": "Riivolution",
+			"description": "Plays game mods with the original disc",
+			"icon": "https://hbb1.oscwii.org/api/contents/riivolution/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "riivolution",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "syscheck-modmii-edition",
+			"name": "SysCheck ModMii Edition",
+			"description": "Reports which IOS and cIOS are installed",
+			"icon": "https://hbb1.oscwii.org/api/contents/SysCheckME/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "SysCheckME",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "wiixplorer-ss",
+			"name": "WiiXplorer SS",
+			"description": "File browser for SD, USB and network",
+			"icon": "https://hbb1.oscwii.org/api/contents/wiixplorer-ss/icon.png",
+			"section": "homebrew",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": true,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "",
+			"filename": "",
+			"sources": {
+				"any": {
+					"type": "osc",
+					"slug": "wiixplorer-ss",
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "tiny-wii-backup-manager",
+			"name": "Tiny Wii Backup Manager",
+			"description": "Copies Wii and GameCube games to a USB drive or SD card",
+			"icon": "",
+			"section": "pc-tools",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "PC Tools/Tiny Wii Backup Manager",
+			"filename": "",
+			"sources": {
+				"windows": {
+					"type": "github",
+					"repo": "mq1/TinyWiiBackupManager",
+					"asset": "TinyWiiBackupManager-v*-windows-x64.exe",
+					"prerelease": false,
+					"unpack": false
+				},
+				"linux": {
+					"type": "github",
+					"repo": "mq1/TinyWiiBackupManager",
+					"asset": "TinyWiiBackupManager-v*-linux-x86_64.AppImage",
+					"prerelease": false,
+					"unpack": false
+				},
+				"mac": {
+					"type": "github",
+					"repo": "mq1/TinyWiiBackupManager",
+					"asset": "TinyWiiBackupManager-v*-macos-universal.dmg",
+					"prerelease": false,
+					"unpack": false
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "wiilink-patcher",
+			"name": "WiiLink Patcher",
+			"description": "Prepares the WiiLink channels",
+			"icon": "",
+			"section": "pc-tools",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "PC Tools/WiiLink Patcher",
+			"filename": "",
+			"sources": {
+				"windows": {
+					"type": "github",
+					"repo": "WiiLink24/WiiLink-Patcher-GUI",
+					"asset": "WiiLinkPatcherGUI-Windows-onefile-x64.exe",
+					"prerelease": false,
+					"unpack": false
+				},
+				"linux": {
+					"type": "github",
+					"repo": "WiiLink24/WiiLink-Patcher-GUI",
+					"asset": "WiiLinkPatcherGUI-Linux-x64.tar.gz",
+					"prerelease": false,
+					"unpack": false
+				},
+				"mac": {
+					"type": "github",
+					"repo": "WiiLink24/WiiLink-Patcher-GUI",
+					"asset": "WiiLinkPatcherGUI-macOS-arm64.tar.gz",
+					"prerelease": false,
+					"unpack": false
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "wiigsc",
+			"name": "WiiGSC",
+			"description": "Makes channels that start a game directly",
+			"icon": "",
+			"section": "pc-tools",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "PC Tools/WiiGSC",
+			"filename": "",
+			"sources": {
+				"windows": {
+					"type": "github",
+					"repo": "modmii/WiiGSC",
+					"asset": "WiiGSC.zip",
+					"prerelease": false,
+					"unpack": true
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		},
+		{
+			"id": "guiformat",
+			"name": "guiformat",
+			"description": "Formats large SD cards and USB drives as FAT32",
+			"icon": "",
+			"section": "pc-tools",
+			"card": "",
+			"enabled": true,
+			"models": [],
+			"writesNand": false,
+			"warning": "",
+			"skipOuter": false,
+			"folder": "PC Tools/guiformat",
+			"filename": "",
+			"sources": {
+				"windows": {
+					"type": "url",
+					"url": "https://ridgecrop.co.uk/guiformat.exe",
+					"proxy": true,
+					"fresh": false,
+					"unpack": false
+				}
+			},
+			"rules": {
+				"mode": "keep-except",
+				"patterns": [],
+				"moves": []
+			}
+		}
+	]
+}

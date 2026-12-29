@@ -1,0 +1,46 @@
+/* The local test site in the look of funkyscott47.com: a galaxy behind dark glass. For Astra and for the default theme of WordPress. */
+:root {
+	color-scheme: dark;
+	--g-text: #eceaff;
+	--g-muted: #a9a4cf;
+	--g-accent: #ffd54a;
+	--g-border: rgba(255, 255, 255, .12);
+	--g-glass: rgba(14, 12, 32, .12);
+	--ast-global-color-0: #ffd54a !important;
+	--ast-global-color-1: #fff !important;
+	--ast-global-color-2: #eceaff !important;
+	--ast-global-color-3: #eceaff !important;
+	--ast-global-color-4: #0e0c20 !important;
+	--ast-global-color-5: #05040f !important;
+	--ast-global-color-6: #2a2646 !important;
+	--ast-border-color: #2a2646 !important;
+	--ast-code-block-background: #16122f !important;
+	--wp--preset--color--base: #05040f !important;
+	--wp--preset--color--contrast: #eceaff !important;
+	--wp--preset--color--accent-3: #ffd54a !important;
+	--wp--preset--color--accent-5: rgba(255, 255, 255, .06) !important;
+	--wp--preset--color--accent-6: rgba(255, 255, 255, .2) !important;
+}
+html { background: #05040f; }
+body, body.ast-separate-container {
+	color: #eceaff;
+	background-color: #05040f !important;
+	background-image:
+		radial-gradient(1px 1px at 22px 34px, #fff, transparent), radial-gradient(1px 1px at 142px 88px, rgba(255, 255, 255, .8), transparent),
+		radial-gradient(1.5px 1.5px at 262px 172px, rgba(255, 255, 255, .9), transparent), radial-gradient(1px 1px at 88px 214px, rgba(255, 255, 255, .6), transparent),
+		radial-gradient(1px 1px at 198px 262px, rgba(255, 255, 255, .7), transparent),
+		radial-gradient(60vw 60vh at 90% 80%, rgba(84, 44, 190, .75), transparent 72%), radial-gradient(70vw 70vh at 20% 5%, rgba(24, 58, 130, .75), transparent 72%) !important;
+	background-size: 300px 300px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, auto, auto !important;
+	background-attachment: fixed !important;
+}
+/* Everything around the content lets the galaxy through. The content itself gets no box of its own, because the title of the page would sit right on its edge. */
+:is(.site, #page, #content, .site-content, .ast-container, .ast-article-single, .ast-article-post, .main-header-bar, .ast-primary-header-bar, .ast-below-header-bar, .ast-above-header-bar, .site-primary-footer-wrap, .site-below-footer-wrap, .ast-small-footer, .main-navigation) { background: transparent !important; }
+:is(.site-header, .site-footer) { background: var(--g-glass) !important; border: 1px solid var(--g-border) !important; -webkit-backdrop-filter: blur(6px) saturate(140%); backdrop-filter: blur(6px) saturate(140%); }
+:is(.main-header-bar, .ast-primary-header-bar, .site-primary-footer-wrap, .site-below-footer-wrap) { border: 0 !important; }
+:is(.ast-mobile-header-wrap .ast-mobile-header-content, .ast-mobile-popup-inner, .sub-menu) { background-color: #0e0c20 !important; border-color: #2a2646 !important; }
+/* Dark text on the yellow buttons of Astra, and no white ones under the mouse. */
+:is(input[type=submit], .ast-button, .wp-element-button, .wp-block-button__link, .search-submit):is(*, :hover, :focus) { background-color: #ffd54a !important; border-color: #ffd54a !important; color: #1a1500 !important; }
+/* On small screens, Astra puts the title right at the upper edge, where the header cuts it off. */
+@media (max-width: 1200px) {
+	.ast-plain-container .entry-header { padding-top: 24px; }
+}
