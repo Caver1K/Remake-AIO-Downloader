@@ -95,6 +95,19 @@ AIO_Settings::set(['max_mb' => 500, 'zip_wait' => 60]);
 $count = count($hub->asked);
 check('nothing is fetched if another field is wrong', is_wp_error($r = AIO_Settings::set(['font' => 'fourth-font', 'max_mb' => 'x'])) && $r->get_error_data()['field'] === 'max_mb' && count($hub->asked) === $count);
 
+// Progress, and the fonts before
+$steps = [];
+$hub->meanwhile = function () use (&$steps) { $steps[] = implode('/', AIO_Fonts::progress('fifth-font')); };
+AIO_Settings::set(['font' => 'fifth-font']);
+$hub->meanwhile = null;
+check('how far the fetching is', $steps === ['0/0', '0/4', '1/4', '2/4', '3/4'] && AIO_Fonts::progress('fifth-font') === ['done' => 0, 'total' => 0], $steps);
+foreach (['', 'dm-sans', 'sixth-font', 'sixth-font', '', 'test-font'] as $next) {
+	AIO_Settings::set(['font' => $next]);
+}
+check('the last 5 fonts are remembered, each once', AIO_Settings::get('font_history') === ['', 'sixth-font', 'dm-sans', 'fifth-font', 'third-font'], AIO_Settings::get('font_history'));
+AIO_Settings::set(['max_mb' => 400, 'font_history' => ['x']]);
+check('nothing else changes that list', AIO_Settings::get('font_history')[0] === '' && count(AIO_Settings::get('font_history')) === 5);
+
 // The catalogue names weights and styles that have no files.
 $one = fn(string $id) => ['url' => ['woff2' => "https://cdn.jsdelivr.net/fontsource/fonts/$id@1.0/latin-200-italic.woff2"]];
 $hub->json = ['family' => 'Gaps', 'weights' => [100, 200, 400], 'styles' => ['italic', 'normal'], 'subsets' => ['latin'], 'defSubset' => 'latin', 'variants' => ['100' => ['normal' => []], '200' => ['italic' => ['latin' => $one('gaps')]]]];
@@ -117,7 +130,7 @@ AIO_Fonts::tidy();
 $rest = function (string $method, string $path, int $user, array $body = [], array $files = []): array {
 	wp_set_current_user($user);
 	$request = new WP_REST_Request($method, "/aio/v1/$path");
-	$request->set_body_params($body);
+	$method === 'GET' ? $request->set_query_params($body) : $request->set_body_params($body);
 	$request->set_file_params(array_map(function ($bytes) {
 		$path = tempnam(sys_get_temp_dir(), 'font');
 		file_put_contents($path, $bytes);
@@ -128,6 +141,7 @@ $rest = function (string $method, string $path, int $user, array $body = [], arr
 };
 $editor = AIO_Users::create('fontless', 'correct horse battery', 'aio_editor', []);
 $boss = AIO_Users::create('fontboss', 'correct horse battery', 'aio_admin', []);
+check('the progress is only for AIO admins', $rest('GET', 'admin/font-progress', $editor, ['id' => 'x'])['status'] === 403 && $rest('GET', 'admin/font-progress', $boss, ['id' => 'x'])['data'] === ['done' => 0, 'total' => 0]);
 check('only AIO admins', $rest('POST', 'admin/fonts', 0, ['name' => 'x'], ['regular' => $dm])['status'] === 401 && $rest('POST', 'admin/fonts', $editor, ['name' => 'x'], ['regular' => $dm])['status'] === 403);
 $r = $rest('POST', 'admin/fonts', $boss, ['name' => ' My <i>font</i> '], ['regular' => $dm, 'bold' => $dm]);
 $own = $r['data']['id'] ?? '';

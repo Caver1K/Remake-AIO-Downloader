@@ -51,6 +51,7 @@ class AIO_Rest {
 		self::route('POST', '/admin/settings', $admin, 'change_settings');
 		self::route('DELETE', '/admin/cache', $admin, 'empty_cache');
 		self::route('POST', '/admin/fonts', $admin, 'add_font', ['name']);
+		self::route('GET', '/admin/font-progress', $admin, 'font_progress', ['id']);
 		self::route('DELETE', '/admin/fonts/(?P<id>[a-z0-9.]+)', $admin, 'delete_font');
 	}
 
@@ -442,6 +443,10 @@ class AIO_Rest {
 	private static function add_font($request) {
 		$id = AIO_Fonts::add($request['name'], $request->get_file_params(), (bool) $request['every_weight']);
 		return is_wp_error($id) ? $id : ['id' => $id] + AIO_Fonts::state();
+	}
+
+	private static function font_progress($request): array {
+		return AIO_Fonts::progress($request['id']);
 	}
 
 	private static function delete_font($request) {

@@ -82,6 +82,8 @@ html { color-scheme: dark; background: #0b0920; }
 .aio-ticks .aio-field { margin: 0 0 6px; }
 .aio-rules summary { margin-bottom: 12px; cursor: pointer; font-weight: 600; }
 
+.aio-toast progress { display: block; width: 240px; max-width: 100%; height: 8px; margin: 6px 0 4px; accent-color: #16122f; }
+.aio-toast:has(progress) { border-radius: 16px; }
 .aio-toast { position: fixed; right: 24px; bottom: 24px; z-index: 100001; padding: 10px 18px; border-radius: 999px; background: var(--aio-mark); color: #1a1500; font-weight: 600; }
 
 @media (max-width: 782px) {
@@ -237,3 +239,4 @@ body {
 .aio-font { flex: 1; min-width: 0; flex-direction: column; align-items: stretch; gap: 2px; }
 .aio-font[aria-current] { border-color: var(--aio-mark); }
 .aio-font-more { height: 1px; }
+.aio-fonts-before h3 { margin: 14px 0 6px; }

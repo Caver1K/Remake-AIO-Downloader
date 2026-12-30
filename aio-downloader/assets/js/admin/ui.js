@@ -67,13 +67,23 @@ export function touched(node) {
 }
 
 /** A short message in the corner. A longer one stays longer. */
-export function toast(text) {
+/**
+ * A short message in the corner.
+ * @param {?number} progress adds a bar, from 0 to 1. NaN moves it without saying how far
+ * @param {boolean} stay until the next message. Otherwise it is gone after 4 seconds, or later if it is long
+ * @returns {(progress: number) => void} changes the bar
+ */
+export function toast(text, { progress = null, stay = false } = {}) {
 	document.querySelector('.aio-toast')?.remove();
+	const bar = progress !== null && el('progress', { 'aria-label': text });
+	const move = value => { bar.value = value; };
 	if (text) {
-		const node = el('div', { class: 'aio-toast', role: 'status' }, text);
+		const node = el('div', { class: 'aio-toast', role: 'status' }, text, bar);
+		progress > 0 && move(progress);
 		document.body.append(node);
-		setTimeout(() => node.remove(), Math.max(4000, text.length * 90));
+		stay || setTimeout(() => node.remove(), Math.max(4000, text.length * 90));
 	}
+	return move;
 }
 
 export function notice(text, kind = 'error') {

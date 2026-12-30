@@ -84,7 +84,21 @@ class AIO_Fonts {
 		if (str_starts_with($id, self::OWN) || !preg_match('/^[a-z0-9][a-z0-9-]{0,99}$/D', $id)) {
 			return self::error('This font is not here any more. Please choose another one.');
 		}
-		return self::fetch($id);
+		try {
+			return self::fetch($id);
+		} finally {
+			delete_transient(self::progress_name($id));
+		}
+	}
+
+	/** How many files of a font are here, while someone waits for it. total is 0 if that is not known. @return array{done: int, total: int} */
+	public static function progress(string $id): array {
+		$progress = get_transient(self::progress_name($id));
+		return is_array($progress) ? $progress : ['done' => 0, 'total' => 0];
+	}
+
+	private static function progress_name(string $id): string {
+		return 'aio_font_' . md5($id);
 	}
 
 	/** Gets a font of the catalogue: normal and bold, with all its scripts. @return true|WP_Error */
@@ -111,6 +125,7 @@ class AIO_Fonts {
 		$files = [];
 		$faces = [];
 		$size = 0;
+		$total = array_sum(array_map(fn($weight) => count($font['variants'][$weight][$style]), $weights));
 		foreach ($weights as $weight) {
 			$parts = (array) ($font['variants'][$weight][$style] ?? []);
 			// If a letter is in several files, browsers take the last one. That has to be the small one nearly every page needs anyway.
@@ -120,6 +135,7 @@ class AIO_Fonts {
 				if (!is_string($url) || !str_starts_with($url, self::FILES) || !preg_match('/^[a-z0-9-]+$/D', (string) $part)) {
 					return $failed;
 				}
+				set_transient(self::progress_name($id), ['done' => count($faces), 'total' => $total], 5 * MINUTE_IN_SECONDS);
 				$bytes = self::ask($url);
 				$size += is_string($bytes) ? strlen($bytes) : 0;
 				if (!is_string($bytes) || (self::read($bytes)['ending'] ?? '') !== 'woff2') {

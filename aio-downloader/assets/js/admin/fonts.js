@@ -78,6 +78,7 @@ async function dress(node, { url }) {
 		node.style.fontFamily = `"${await families.get(url)}"`;
 	} catch {
 		families.delete(url);
+		delete node.dataset.url; // So a new preview text does not take its place.
 		node.textContent = 'The preview could not be loaded.';
 	}
 }
@@ -87,11 +88,11 @@ async function dress(node, { url }) {
  * @param {object} fonts what the server says about them
  * @param {?object} picked the font that is not saved yet
  */
-export function fontView(api, { fonts, font: saved }, picked, onPick) {
+export function fontView(api, { fonts, font: saved, font_history: history }, picked, onPick) {
 	const font = picked ?? fonts.current ?? SITE;
 	const sample = el('p', { class: 'aio-font-sample' }, SAMPLE);
 	dress(sample, font);
-	const change = button('Choose font', () => openFonts(api, fonts, { saved, picked }, onPick));
+	const change = button('Choose font', () => openFonts(api, fonts, { saved, picked, history }, onPick));
 	change.dataset.field = 'font';
 	return el('fieldset', { class: 'aio-font-part' },
 		el('legend', {}, 'Font'),
@@ -103,29 +104,55 @@ export function fontView(api, { fonts, font: saved }, picked, onPick) {
 			el('p', { class: 'description' }, 'For the whole download page. A font from the catalogue is copied to this site when you save, so visitors never load a font from another company.')));
 }
 
+/** Whether the server has to get this font from the catalogue. */
+export const isFetched = font => Boolean(font?.id) && font.id !== 'dm-sans' && !font.id.startsWith('own.');
+
+/** Shows how far the server is with a font while the settings are saved. @returns {() => void} ends it */
+export function watchFetch(api, font) {
+	if (!isFetched(font)) {
+		return () => {};
+	}
+	const move = toast('Getting the font...', { progress: NaN, stay: true });
+	let isWaiting = true;
+	let timer;
+	const look = async () => {
+		const { done, total } = await api('GET', '/admin/font-progress', undefined, { id: font.id }).catch(() => ({ total: 0 }));
+		if (isWaiting) {
+			total && move(done / total);
+			timer = setTimeout(look, 700);
+		}
+	};
+	timer = setTimeout(look, 700);
+	return () => { isWaiting = false; clearTimeout(timer); };
+}
+
+const sameName = name => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
 /** The window with all fonts. */
-function openFonts(api, fonts, { saved, picked }, onPick) {
+function openFonts(api, fonts, { saved, picked, history }, onPick) {
 	const filter = { text: '', category: '' };
 	let sample = SAMPLE;
 	let catalogue = [];
 	let rest = [];
+	let isLoading = true;
 	const problem = el('div', {});
-	const found = el('p', { class: 'description', role: 'status' }, 'Loading...');
+	const found = el('p', { class: 'description', role: 'status' });
+	const before = el('div', { class: 'aio-fonts-before' });
 	const list = el('div', { class: 'aio-apps' });
 	const more = el('div', { class: 'aio-font-more' });
 	const panel = openPanel({
 		title: 'Choose font', wide: true, onClose: () => watcher.disconnect(),
-		extra: [button('Import a font', () => importFont(api, fonts.most, answer => { Object.assign(fonts, answer); choose(fonts.own.find(({ id }) => id === answer.id)); }))],
+		extra: [button('Import a font', () => importFont(api, fonts.most, all, answer => { Object.assign(fonts, answer); choose(fonts.own.find(({ id }) => id === answer.id)); }))],
 		body: el('div', {},
 			el('div', { class: 'aio-inline aio-font-filters' },
 				textField('Search', '', text => { filter.text = text; draw(); }),
 				selectField('Kind', '', [['', 'All'], ...Object.entries(KINDS)], value => { filter.category = value; draw(); }),
 				textField('Preview text', '', text => {
 					sample = text.trim() || SAMPLE;
-					list.querySelectorAll('.aio-font-sample[data-url]').forEach(node => { node.textContent = sample; });
+					list.parentElement.querySelectorAll('.aio-font-sample[data-url]').forEach(node => { node.textContent = sample; });
 				}, { placeholder: SAMPLE })),
 			el('p', { class: 'description' }, 'The previews in this window come straight from fontsource.org and its host jsDelivr. Only you load them, never your visitors.'),
-			problem, found, list, more),
+			problem, before, found, list, more),
 	});
 	// Only what can be seen is loaded, and more is added at the end of the list.
 	const watcher = new IntersectionObserver(entries => entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
@@ -138,11 +165,12 @@ function openFonts(api, fonts, { saved, picked }, onPick) {
 	}), { root: list.closest('.aio-dialog-body'), rootMargin: '100px' });
 	watcher.observe(more);
 	list.closest('dialog').querySelector('input').focus();
-	draw();
 	load();
 
 	async function load() {
 		problem.replaceChildren();
+		isLoading = true;
+		draw();
 		try {
 			const reply = await fetch(CATALOGUE, { credentials: 'omit', referrerPolicy: 'no-referrer' });
 			if (!reply.ok) {
@@ -153,6 +181,7 @@ function openFonts(api, fonts, { saved, picked }, onPick) {
 			console.warn(CATALOGUE, error);
 			problem.replaceChildren(notice('The catalogue could not be loaded. Your own fonts and DM Sans still work.'), button('Try again', load));
 		}
+		isLoading = false;
 		draw();
 	}
 
@@ -161,10 +190,19 @@ function openFonts(api, fonts, { saved, picked }, onPick) {
 		onPick(font.id === saved && !fonts.lost ? null : font);
 	}
 
+	function all() {
+		return [SITE, { ...fonts.builtIn, category: 'sans-serif', latin: true }, ...fonts.own.map(font => ({ ...font, category: 'own', latin: true })), ...catalogue];
+	}
+
 	function draw() {
-		const all = [SITE, { ...fonts.builtIn, category: 'sans-serif', latin: true }, ...fonts.own.map(font => ({ ...font, category: 'own', latin: true })), ...catalogue];
-		rest = search(all, filter.text, filter.category);
-		found.textContent = rest.length ? `${rest.length.toLocaleString('en')} font${rest.length === 1 ? '' : 's'}` : 'No font fits.';
+		const fits = search(all(), filter.text, filter.category);
+		found.textContent = isLoading ? 'Loading...' : fits.length ? `${fits.length.toLocaleString('en')} font${fits.length === 1 ? '' : 's'}` : 'No font fits.';
+		// The chosen one and the last ones are at the top, but not in the way of a search.
+		const isSearch = filter.text.trim() || filter.category;
+		const ids = [...new Set([picked?.id, fonts.lost ? fonts.builtIn.id : saved, ...history].filter(id => id !== undefined))];
+		const known = isSearch ? [] : ids.map(id => fits.find(font => font.id === id) ?? (id === fonts.current?.id && { ...fonts.current, latin: true })).filter(Boolean);
+		before.replaceChildren(...(known.length ? [el('h3', {}, 'Chosen now and before'), el('div', { class: 'aio-apps' }, known.map(row)), el('h3', {}, 'All fonts')] : []));
+		rest = fits.filter(font => !known.some(({ id }) => id === font.id));
 		list.replaceChildren();
 		add();
 	}
@@ -184,7 +222,7 @@ function openFonts(api, fonts, { saved, picked }, onPick) {
 		return el('div', { class: 'aio-font-row' },
 			el('button', { type: 'button', class: 'aio-app aio-font', onclick: () => choose(font), 'aria-current': isChosen && 'true' },
 				el('span', { class: 'aio-font-name' }, el('strong', {}, font.name), ' ',
-					el('span', { class: 'description' }, isOwn ? `${KINDS.own}, ${formatSize(font.size)}` : KINDS[font.category]),
+					el('span', { class: 'description' }, isOwn ? `${KINDS.own}, ${formatSize(font.size)}` : KINDS[font.category] ?? ''),
 					isChosen && el('span', { class: 'aio-mark' }, 'Chosen'), !font.latin && el('span', { class: 'aio-mark' }, 'No Latin letters')),
 				text),
 			isOwn && removeButton(font));
@@ -211,7 +249,7 @@ function openFonts(api, fonts, { saved, picked }, onPick) {
 }
 
 /** The window for an own font. */
-function importFont(api, most, onDone) {
+function importFont(api, most, all, onDone) {
 	let name = '';
 	const files = {};
 	const nameField = textField('Name', '', text => { name = text; }, { name: 'name', help: 'Only you see it.' });
@@ -241,6 +279,10 @@ function importFont(api, most, onDone) {
 					await check(one, part);
 					body.append(part, one);
 				}
+			}
+			const twin = all().find(font => sameName(font.name) === sameName(input.value));
+			if (twin && !await ask('This name is taken', `${twin.category === 'own' ? `You already imported a font with the name "${twin.name}".` : `The font "${twin.name}" is in the list already.`} With this one, there are two with the same name.`, 'Import anyway')) {
+				throw Object.assign(new Error('This name is taken.'), { field: 'name' });
 			}
 			if (!files.bold && await hasEveryWeight(await files.regular?.arrayBuffer() ?? new ArrayBuffer(0)).catch(() => false)) {
 				body.append('every_weight', '1');

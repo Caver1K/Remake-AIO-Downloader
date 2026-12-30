@@ -494,8 +494,9 @@ The tutorial where visitors choose their console is in the **Settings**. Further
 **Settings > Font** changes the font of the whole download page. Only the log keeps its own, and the panel stays as it is.
 
 1. Click **Choose font**. The search finds fonts by their name, **Kind** shows only one sort, and **Preview text** shows your own words in every font.
-2. Click a font, then **Save settings**. Your site gets the files of the font at that moment, which can take some seconds. If that fails, visitors keep the font they had.
+2. Click a font, then **Save settings**. Your site gets the files of the font at that moment, and a bar shows how far it is. If that fails, visitors keep the font they had.
 
+- **The chosen font and the 5 before it** are at the top of the window.
 - **More than 3,000 fonts** come from [Fontsource](https://fontsource.org), which has nearly all of Google Fonts and many others. They are free to use on websites. Fonts whose letters nobody can read, such as barcodes and emojis, are left out.
 - **Your own fonts:** click **Import a font** in the same window. WOFF2, WOFF, TTF and OTF work, with a second file for bold if you have one. The license of the font has to allow using it on a website. Your fonts stay on the site until you delete them with the **✕**.
 - **Same as the website** loads no font and uses that of your theme.

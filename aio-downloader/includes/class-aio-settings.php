@@ -3,7 +3,7 @@ defined('ABSPATH') || exit;
 
 class AIO_Settings {
 	const OPTION = 'aio_settings';
-	const DEFAULTS = ['github_tokens' => [], 'max_mb' => 500, 'proxy_slots' => 2, 'zip_wait' => 60, 'cache_mb' => 2000, 'page_id' => 0, 'delete_data' => false, 'font' => AIO_Fonts::DEFAULT, 'choice_help' => ['title' => '', 'text' => '', 'endTitle' => '', 'endText' => ''], 'texts' => []];
+	const DEFAULTS = ['github_tokens' => [], 'max_mb' => 500, 'proxy_slots' => 2, 'zip_wait' => 60, 'cache_mb' => 2000, 'page_id' => 0, 'delete_data' => false, 'font' => AIO_Fonts::DEFAULT, 'font_history' => [], 'choice_help' => ['title' => '', 'text' => '', 'endTitle' => '', 'endText' => ''], 'texts' => []];
 
 	public static function all(): array {
 		$saved = (array) get_option(self::OPTION, []);
@@ -103,7 +103,11 @@ class AIO_Settings {
 			return self::invalid('add_tokens.0', 'There can be at most ' . self::MOST_TOKENS . ' GitHub tokens.');
 		}
 		if (isset($values['font'])) {
-			$new['font'] = is_string($values['font']) ? $values['font'] : AIO_Fonts::DEFAULT;
+			$font = is_string($values['font']) ? $values['font'] : AIO_Fonts::DEFAULT;
+			if ($font !== $new['font']) { // The last ones, newest first.
+				$new['font_history'] = array_slice(array_values(array_diff([$new['font'], ...array_diff($new['font_history'], [$new['font']])], [$font])), 0, 5);
+			}
+			$new['font'] = $font;
 		}
 		return $new;
 	}

@@ -221,8 +221,10 @@ test('settings: search a font, see it before visitors do, and save it', async ()
 	await button('Choose font').click();
 	const fonts = top().locator('.aio-font');
 	await top().getByText('205 fonts').waitFor();
-	assert.match(await fonts.first().innerText(), /Same as the website/);
-	assert.match(await fonts.nth(1).innerText(), /DM Sans[\s\S]*Chosen/);
+	await top().getByRole('heading', { name: 'Chosen now and before' }).waitFor();
+	assert.match(await fonts.first().innerText(), /DM Sans[\s\S]*Chosen/);
+	assert.match(await fonts.nth(1).innerText(), /Same as the website/);
+	assert.equal(await fonts.filter({ hasText: 'DM Sans' }).count(), 1, 'not twice');
 	await page.waitForTimeout(500);
 	assert.ok(asked.length > 0 && asked.length < 60, `only what can be seen is loaded, not ${asked.length}`);
 	await label('Search').fill('lob');
@@ -238,6 +240,7 @@ test('settings: search a font, see it before visitors do, and save it', async ()
 	await label('Search').fill('ivrit');
 	await top().getByText('No Latin letters').waitFor();
 	await label('Search').fill('roboto');
+	assert.equal(await top().getByRole('heading', { name: 'Chosen now and before' }).count(), 0, 'only what was searched for');
 	await fonts.first().click();
 	await part.getByText('Roboto', { exact: true }).waitFor();
 	await part.getByText('Not saved yet').waitFor();
@@ -256,7 +259,9 @@ test('settings: search a font, see it before visitors do, and save it', async ()
 	await page.unroute(/v1\/admin\/settings/);
 
 	await button('Choose font').click();
-	await top().locator('.aio-font').first().click();
+	await top().getByText('205 fonts').waitFor();
+	assert.match((await fonts.allInnerTexts()).slice(0, 2).join(), /Roboto[\s\S]*Chosen[\s\S]*DM Sans/, 'the new one, and the one visitors see');
+	await top().locator('.aio-font', { hasText: 'Same as the website' }).click();
 	await button('Save settings').click();
 	await toast('Saved');
 	await part.getByText('Same as the website', { exact: true }).waitFor();
@@ -304,6 +309,86 @@ test('settings: an own font, without the catalogue', async () => {
 	await button('Delete My own', top()).click();
 	await button('Delete', top()).click();
 	await top().locator('.aio-font', { hasText: 'My own' }).waitFor({ state: 'detached' });
+});
+
+test('settings: a bar while the font is fetched, gone 4 seconds after it is done', async () => {
+	await fakeFonts();
+	let step = 0;
+	let finish;
+	const finished = new Promise(done => { finish = done; });
+	await page.route(/admin\/font-progress/, route => route.fulfill({ json: { done: step, total: 4 } }));
+	await page.route(/v1\/admin\/settings/, async route => {
+		if (route.request().method() !== 'POST') {
+			return route.continue();
+		}
+		await finished;
+		const { font, ...others } = route.request().postDataJSON();
+		return route.continue({ postData: JSON.stringify(others) });
+	});
+	await page.goto(`${PANEL}#settings`);
+	await button('Choose font').click();
+	await label('Search').fill('lobster');
+	await top().locator('.aio-font', { hasText: 'Lobster' }).click();
+	await button('Save settings').click();
+	const box = page.locator('.aio-toast');
+	const bar = box.getByRole('progressbar');
+	await bar.waitFor();
+	await page.waitForTimeout(4500);
+	step = 3;
+	await page.waitForFunction(() => document.querySelector('.aio-toast progress')?.value === .75);
+	assert.match(await box.innerText(), /Getting the font/);
+	finish();
+	await toast('Saved');
+	assert.equal(await bar.evaluate(node => node.value), 1);
+	await page.waitForTimeout(3000);
+	assert.equal(await box.count(), 1);
+	await page.waitForTimeout(1500);
+	assert.equal(await box.count(), 0);
+});
+
+test('settings: the font window while the catalogue loads, and when previews fail', async () => {
+	await fakeFonts();
+	let answer;
+	const wait = new Promise(done => { answer = done; });
+	await page.route('https://api.fontsource.org/**', async route => { await wait; return route.fallback(); });
+	await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+	await page.goto(`${PANEL}#settings`);
+	await button('Choose font').click();
+	await label('Search').fill('lobster');
+	await top().getByText('Loading...', { exact: true }).waitFor();
+	assert.equal(await top().getByText('No font fits').count(), 0);
+	answer();
+	await top().getByText('1 font', { exact: true }).waitFor();
+	const sample = top().locator('.aio-font', { hasText: 'Lobster' }).getByText('The preview could not be loaded.');
+	await sample.waitFor();
+	await label('Preview text').fill('Hello');
+	await page.waitForTimeout(200);
+	assert.equal(await sample.count(), 1, 'not a text that looks like a preview');
+});
+
+test('settings: a warning when a font with this name is there already', async () => {
+	await fakeFonts();
+	await page.goto(`${PANEL}#settings`);
+	await button('Choose font').click();
+	await top().getByText(/20\d fonts/).waitFor();
+	const add = async name => {
+		await button('Import a font').click();
+		await label('Normal').setInputFiles(DM_SANS);
+		await label('Name').fill(name);
+		await button('Import', top()).click();
+	};
+	await add('Twin');
+	await page.getByRole('group', { name: 'Font', exact: true }).getByText('Twin', { exact: true }).waitFor();
+	await button('Choose font').click();
+	await add('twin ');
+	await top().getByText('You already imported a font with the name "Twin".').waitFor();
+	await button('Cancel', top()).click();
+	await top().getByText('This name is taken.').waitFor();
+	await label('Name').fill('Lobster');
+	await button('Import', top()).click();
+	await top().getByText('The font "Lobster" is in the list already.').waitFor();
+	await button('Import anyway', top()).click();
+	await page.getByRole('group', { name: 'Font', exact: true }).getByText('Lobster', { exact: true }).waitFor();
 });
 
 test('settings: bold of an own font, and the window of the file field', async () => {

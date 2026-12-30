@@ -3,7 +3,7 @@ import { el } from '#aio/browser';
 import { formatSize } from '#aio/download';
 import { CHOICE, choiceTexts } from '#aio/help';
 import { GROUPS, ownTexts, TEXTS } from '#aio/texts';
-import { fontView } from '#aio-admin/fonts';
+import { fontView, isFetched, watchFetch } from '#aio-admin/fonts';
 import { ask, button, checkField, clearFields, markField, run, selectField, signButton, textField, toast } from '#aio-admin/ui';
 
 const MONTH = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -77,7 +77,8 @@ export async function settingsView(app) {
 		const choiceField = (key, label, options) => textField(label, choice[key], text => { choice[key] = typedChoice[key] = text; }, { name: `choice_help.${key}`, ...options });
 		const texts = { ...TEXTS, ...settings.texts, ...typedTexts };
 		const saveAll = event => run(event.target, async () => {
-			toast(pickedFont?.url ? 'Saving, and getting the font...' : '');
+			toast('');
+			const stopWatching = watchFetch(app.api, pickedFont);
 			const choiceHelp = Object.fromEntries(Object.entries(choice).map(([key, text]) => [key, text.trim() === CHOICE[key] ? '' : text]));
 			clearFields(content);
 			const saved = await app.api('POST', '/admin/settings', { ...typed, ...(pickedFont && { font: pickedFont.id }), choice_help: choiceHelp, texts: ownTexts(texts), add_tokens: newTokens })
@@ -86,17 +87,19 @@ export async function settingsView(app) {
 					if (!markField(content, error.field, error.message)) {
 						throw error;
 					}
-				});
+				})
+				.finally(stopWatching);
 			if (!saved) {
 				return;
 			}
 			typed = {};
 			typedChoice = {};
 			typedTexts = {};
+			const wasFetched = isFetched(pickedFont);
 			pickedFont = null;
 			newTokens = [''];
 			draw(saved);
-			toast('Saved');
+			toast('Saved', wasFetched ? { progress: 1 } : {});
 		});
 		const saved = settings.github.filter(({ id }) => id);
 		const removeToken = id => event => run(event.target, async () => {
