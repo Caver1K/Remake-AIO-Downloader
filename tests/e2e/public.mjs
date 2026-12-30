@@ -433,6 +433,45 @@ test('presets are at the side, on a phone above the list', async () => {
 	assert.ok(side.y + side.height <= main.y);
 });
 
+test('presets start at the height of the first section, in the same style', async () => {
+	const look = selector => page.locator(selector).filter({ visible: true }).first().evaluate(node => {
+		const { fontSize, fontWeight, color } = getComputedStyle(node);
+		return { top: node.getBoundingClientRect().top, style: [fontSize, fontWeight, color].join() };
+	});
+	for (const [shop, models] of [[true, 1], [false, 1], [true, 2]]) {
+		await changeList(data => {
+			data.shopBrowser = shop;
+			data.models = [{ id: 'old', name: 'Old one' }, { id: 'new', name: 'New one' }].slice(0, models);
+		});
+		await page.setViewportSize({ width: 1400, height: 900 });
+		await open('/downloads/?aio=wii');
+		await page.addStyleTag({ content: '.aio { max-width: none !important; width: 1100px; margin-left: 0 !important; } h3 { font-weight: 300; margin: 40px; line-height: 3; }' });
+		const [presets, section, preset, item] = [await look('.aio-side h3'), await look('.aio-section legend'), await look('.aio-preset'), await look('.aio-section .aio-item')];
+		assert.equal(presets.style, section.style);
+		assert.ok(Math.abs(presets.top - section.top) <= 1 && Math.abs(preset.top - item.top) <= 1, JSON.stringify([shop, models, presets, section, preset, item]));
+		assert.equal(await page.locator('.aio-browse').count(), shop ? 1 : 0);
+		if (shop) {
+			const button = await page.locator('.aio-browse').boundingBox();
+			assert.ok(button.y + button.height <= presets.top && button.x > (await page.locator('.aio-side').boundingBox()).x + 100, 'above the sections');
+		}
+		await page.unrouteAll();
+	}
+});
+
+test('in the Astra theme there is one box, not a box in a box', async () => {
+	await open('/downloads/?aio=wii');
+	await page.addStyleTag({ content: '.ast-separate-container .ast-article-single { padding: 80px !important; background: rgba(14,12,32,.12) !important; border: 1px solid red !important; backdrop-filter: blur(6px); box-shadow: 0 0 9px red; }' });
+	const [box, page_] = await page.evaluate(() => {
+		document.body.classList.add('ast-separate-container');
+		const article = document.querySelector('.aio').parentElement;
+		article.classList.add('ast-article-single');
+		const { padding, borderWidth, backgroundColor, backdropFilter, boxShadow } = getComputedStyle(article);
+		return [[padding, borderWidth, backgroundColor, backdropFilter, boxShadow], getComputedStyle(document.querySelector('.aio'), '::before').backdropFilter];
+	});
+	assert.deepEqual(box, ['0px', '0px', 'rgba(0, 0, 0, 0)', 'none', 'none']);
+	assert.match(page_, /blur/, 'the downloader keeps its own');
+});
+
 test('what to do next is shown when the zip is ready', async () => {
 	await open('/downloads/?aio=wii');
 	await button('Only the loader').click();
@@ -748,7 +787,7 @@ const changeList = change => page.route('**/aio/v1/console/wii*', async route =>
 });
 
 /** What the page shows, from top to bottom: each heading with the ids below it. */
-const layout = () => page.locator('.aio-list').evaluate(list => [...list.querySelectorAll('.aio-browse, h3, .aio-section')].filter(node => node.getClientRects().length)
+const layout = () => page.locator('.aio-main, .aio-controls').evaluateAll(parts => parts.flatMap(part => [...part.querySelectorAll('.aio-browse, h3, .aio-section')]).filter(node => node.getClientRects().length)
 	.map(node => (node.matches('.aio-section') ? [node.querySelector('legend').textContent, ...[...node.querySelectorAll('input')].map(input => input.value)] : node.textContent)));
 
 test('the page has the sections and the order of the panel, wherever a file comes from', async () => {

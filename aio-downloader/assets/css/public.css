@@ -13,7 +13,7 @@
 	--aio-line: var(--g-border, rgb(255 255 255 / .14));
 	--aio-surface: rgb(255 255 255 / .06);
 	--aio-back: var(--g-glass, radial-gradient(90% 70% at 95% 85%, #2f1a72, transparent 75%), radial-gradient(80% 60% at 5% 5%, #14285f, transparent 75%), #0b0920);
-	--aio-shade: rgb(12 10 32 / .7); /* So texts stay readable on any picture behind the glass. */
+	--aio-shade: rgb(12 10 32 / .5); /* So texts stay readable on any picture behind the glass. */
 	--aio-bar: rgb(22 18 48 / .82);
 	--aio-solid: #16122f;
 	--aio-warn: #ff9f5a;
@@ -21,12 +21,14 @@
 	position: relative;
 	isolation: isolate;
 	box-sizing: border-box;
-	padding: clamp(12px, 3vw, 20px);
+	padding: clamp(12px, 3vw, 28px);
 	border-radius: 20px;
 	color: var(--aio-text);
 	text-align: start;
 	overflow-wrap: anywhere;
 }
+/* The Astra theme puts every page into a box. Here that would be a box in a box. */
+.ast-separate-container .ast-article-single:has(.aio) { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* On its own layer, because a blur on .aio itself would change where the tutorial is placed. */
 .aio::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--aio-line); border-radius: inherit; box-shadow: 0 8px 32px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .08); background: linear-gradient(var(--aio-shade), var(--aio-shade)), var(--aio-back); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); }
 .aio :is(h2, h3, legend, label) { color: var(--aio-text); }
@@ -76,19 +78,22 @@
 .aio-console-text .aio-description { display: block; margin-top: 6px; font-size: .8em; line-height: 1.4; }
 .aio p.aio-about { margin: 0 0 20px; color: var(--aio-muted); }
 
-.aio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
-/* Presets at the side, or above the list if there is little room. */
+.aio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+/* Presets at the side, or above the list if there is little room. At the side, they start at the height of the first section. */
 .aio-page { container-type: inline-size; }
 .aio-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 28px; }
 .aio-side { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 8px; align-content: start; }
-.aio-side h3 { grid-column: 1 / -1; margin: 0; font-size: 1.15em; }
+.aio :is(.aio-side h3, .aio-section legend) { margin: 0 0 10px; padding: 0; font-size: 1.35em; font-weight: 600; line-height: 1.35; }
+.aio .aio-side h3 { grid-column: 1 / -1; margin-bottom: 2px; /* and the gap */ }
 .aio-side .aio-preset { display: grid; gap: 2px; padding: 10px 16px; border-radius: 14px; text-align: start; }
 .aio-clear { display: grid; gap: 8px; align-content: start; }
 .aio-preset-name { font-weight: 600; }
 .aio-side .aio-preset[aria-pressed=true] { border-color: var(--aio-mark); background: color-mix(in srgb, var(--aio-accent) 16%, transparent); }
 @container (min-width: 540px) {
-	.aio-columns { grid-template-columns: clamp(170px, 24%, 230px) minmax(0, 1fr); }
-	.aio-side { position: sticky; top: 48px; grid-template-columns: minmax(0, 1fr); align-self: start; }
+	.aio-columns { grid-template-columns: clamp(170px, 24%, 230px) minmax(0, 1fr); row-gap: 0; }
+	.aio-controls { grid-area: 1 / 2; margin-bottom: 18px; }
+	.aio-main { grid-area: 2 / 2; }
+	.aio-side { grid-area: 2 / 1; position: sticky; top: 48px; grid-template-columns: minmax(0, 1fr); align-self: start; }
 }
 .aio-choice { max-width: 100%; }
 .aio-choice select { width: auto; max-width: calc(100% - 4px); min-height: 0; margin-left: 4px; padding: .4em 2em .4em .8em; border: 1px solid var(--aio-line); border-radius: 10px; background-color: var(--aio-surface); color: inherit; font: inherit; }
@@ -96,7 +101,6 @@
 
 .aio button.aio-browse { border-color: var(--aio-mark); font-weight: 600; }
 .aio-section { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
-.aio-section legend { padding: 0; margin-bottom: 10px; font-size: 1.15em; font-weight: 600; }
 .aio-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
 .aio-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; cursor: pointer; }
 .aio-item:hover { border-color: color-mix(in srgb, var(--aio-mark) 60%, transparent); }

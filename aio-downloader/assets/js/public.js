@@ -253,7 +253,7 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 	/** What visitors added comes first, because the lower one wins if two downloads have the same file. */
 	const chosenFrom = items => [...state.extras, ...items].filter(item => state.ticked.has(item.id) && fits(item));
 
-	// The model above the list, presets at the side ----------------------------
+	// The model and the store above the list, presets at the side ----------------------------
 
 	const applyPreset = preset => {
 		state.preset = preset?.id ?? null;
@@ -265,7 +265,7 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 		update();
 	};
 	const model = data.models.length > 1 && choose(t('model'), state, 'model', data.models.map(({ id, name }) => [id, name]));
-	const controls = model && el('div', { class: 'aio-controls' }, model);
+	const controls = (model || browse) && el('div', { class: 'aio-controls' }, model, browse);
 	const presetButtons = data.presets.map(preset => ({
 		id: preset.id,
 		node: el('button', { type: 'button', class: 'aio-preset', 'aria-pressed': 'false', onclick: () => applyPreset(preset) },
@@ -316,7 +316,7 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 	const logBox = el('details', { class: 'aio-log-box' }, el('summary', {}, t('showLog')), copy, log);
 	const kept = el('p', { class: 'aio-kept', hidden: true });
 
-	const list = el('div', { class: 'aio-list' }, browse && el('div', { class: 'aio-head' }, browse),
+	const list = el('div', { class: 'aio-list' },
 		sections.map(({ choices, node }) => [choices.length > 0 && el('div', { class: 'aio-controls' }, choices), node]).flat());
 	const barCard = el('div', { class: 'aio-card aio-bar' }, failure, count, stop, card, button, unfit, large, status, progress, amount, said);
 
@@ -736,8 +736,8 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 		data.description && el('p', { class: 'aio-about' }, data.description),
 		el('div', { class: 'aio-page' }, el('div', { class: 'aio-columns' },
 			side,
+			controls,
 			el('div', { class: 'aio-main' },
-				controls,
 				list,
 				!rows.length && el('p', {}, t('empty'))))),
 		el('div', { class: 'aio-bottom' },

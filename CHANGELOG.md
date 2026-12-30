@@ -7,6 +7,8 @@ The release on GitHub shows the part of its version.
 - **Font of the download page:** choose one of more than 3,000 under **Settings > Font**, with a search and a preview, or import your own.
 - **DM Sans is the new default**, the font of funkyscott47.com. Choose **Same as the website** to get the font of your theme back.
 - Every font is stored on the site itself, so visitors never load one from another company.
+- **Presets** start at the height of the first section, and the headings of both are larger and look the same.
+- **One glass box instead of two** in the Astra theme, over the whole width of the page.
 
 ## 1.0.0
 
