@@ -26,3 +26,12 @@ test('no rule inside another one in the style sheets', () => {
 		}
 	}
 });
+
+test('masks also have the name that Chrome before 120 knows', () => {
+	const css = readFileSync(new URL('../../aio-downloader/assets/css/admin.css', import.meta.url), 'utf8');
+	for (const [rule] of css.matchAll(/\{[^{}]*[ ;]mask[^{}]*\}/g)) {
+		for (const [, name] of rule.matchAll(/[ ;](mask[\w-]*):/g)) {
+			assert.ok(rule.includes(`-webkit-${name}:`), rule.slice(0, 80));
+		}
+	}
+});

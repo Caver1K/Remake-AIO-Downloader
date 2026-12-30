@@ -418,6 +418,7 @@ test('settings: the panel has the font as well, right after saving', async () =>
 		assert.match(await fontOf(node), /^"AIO Downloader"/, String(node));
 	}
 	assert.doesNotMatch(await fontOf(page.locator('#adminmenu .wp-menu-name').first()), /AIO Downloader/, 'WordPress keeps its own');
+	await label('Search').fill('lobster');
 	await top().locator('.aio-font', { hasText: 'Lobster' }).first().locator('.aio-font-sample').evaluate(async node => {
 		while (!/aio-preview/.test(node.style.fontFamily)) { await new Promise(done => { setTimeout(done, 50); }); }
 	});
@@ -432,6 +433,17 @@ test('settings: the panel has the font as well, right after saving', async () =>
 	await loaded('/own.');
 	await pick('Same as the website');
 	await save();
+	await loaded('');
+	await pick('DM Sans');
+	await save();
+	await loaded('/dm-sans/');
+	// The next one is saved before the last one is there.
+	await page.route(/own\.\w+\/font\.css/, async route => { await new Promise(done => { setTimeout(done, 2500); }); await route.continue().catch(() => {}); });
+	await pick('Panel test');
+	await save();
+	await pick('Same as the website');
+	await save();
+	await page.waitForTimeout(3000);
 	await loaded('');
 	await pick('DM Sans');
 	await save();

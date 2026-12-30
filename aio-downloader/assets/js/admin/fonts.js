@@ -128,11 +128,11 @@ export function watchFetch(api, font) {
 
 /** Gives the panel the saved font without a reload. */
 export function showFont({ css }) {
-	const old = document.querySelector('link#aio-font-css');
-	if ((old?.href ?? '') === css) {
+	const old = [...document.querySelectorAll('link#aio-font-css')]; // More than one if the last one is still loading.
+	if ((old.at(-1)?.href ?? '') === css) {
 		return;
 	}
-	const isDone = () => old?.remove();
+	const isDone = () => old.forEach(link => link.remove());
 	if (css) { // The old font stays until the new one is there.
 		document.head.append(el('link', { id: 'aio-font-css', rel: 'stylesheet', href: css, onload: isDone, onerror: isDone }));
 	} else {
