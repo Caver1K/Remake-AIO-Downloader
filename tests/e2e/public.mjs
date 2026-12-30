@@ -345,17 +345,22 @@ test('too fast: says so and when to try again', async () => {
 	assert.equal(shop.requests.filter(url => url.includes('.zip')).length, 0);
 });
 
-test('a preset stays active while ticks change, until "Clear"', async () => {
+test('a preset is only marked while the ticks are exactly its own, but its zip settings stay until "Clear"', async () => {
 	await open('/downloads/?aio=wii');
 	const small = button('Only the loader');
 	await small.click();
 	assert.equal(await small.getAttribute('aria-pressed'), 'true');
 	await box('System Writer').check();
-	assert.equal(await small.getAttribute('aria-pressed'), 'true');
+	assert.equal(await small.getAttribute('aria-pressed'), 'false', 'one more');
+	await reload();
+	assert.equal(await small.getAttribute('aria-pressed'), 'false');
+	await box('System Writer').uncheck();
+	assert.equal(await small.getAttribute('aria-pressed'), 'true', 'the same as the preset again');
 	await box('USB Loader').uncheck();
 	assert.equal(await small.getAttribute('aria-pressed'), 'false', 'something of it is missing');
+	await box('System Writer').check();
+	assert.equal(await small.getAttribute('aria-pressed'), 'false', 'as many, but another one');
 	await box('USB Loader').check();
-	assert.equal(await small.getAttribute('aria-pressed'), 'true');
 	const [download] = await Promise.all([page.waitForEvent('download'), button('Download ZIP').click()]);
 	const { name, files } = await readDownload(download);
 	assert.match(name, /^Small-\d/);
@@ -397,9 +402,12 @@ test('"Clear" can be undone until something changes', async () => {
 	await reload();
 	await undo.click();
 	assert.deepEqual(await ticked(), before);
-	assert.equal(await page.locator('.aio-preset[aria-pressed=true]').innerText(), 'Only the loader');
+	assert.equal(await page.locator('.aio-preset[aria-pressed=true]').count(), 0, 'it was changed before');
 	assert.equal(await undo.count(), 0);
 	assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Clear', 'the keyboard does not lose its place');
+	await box('System Writer').uncheck();
+	assert.equal(await page.locator('.aio-preset[aria-pressed=true]').innerText(), 'Only the loader');
+	await box('System Writer').check();
 
 	const changes = [
 		() => box('USB Loader').check(),
@@ -703,7 +711,7 @@ test('reloading loses nothing', async () => {
 	await page.getByText('Show log').click();
 	const state = async () => ({
 		ticked: await ticked(), system: await page.getByLabel('Your PC').inputValue(), count: await count(),
-		preset: await page.locator('.aio-preset[aria-pressed=true]').innerText(),
+		presets: await page.locator('.aio-preset').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-pressed'))),
 		status: await page.locator('.aio-status[role=status]').innerText(), next: await page.locator('.aio-next').innerText(),
 		log: await page.locator('.aio-log').innerText(),
 	});
@@ -1088,4 +1096,20 @@ test('the font: DM Sans from this site for everything except the log, and nobody
 	await button('Browse Open Shop Channel').click();
 	assert.match(await fontOf('.aio-shop h3'), /AIO Downloader/);
 	assert.match(await fontOf('.aio-shop input'), /AIO Downloader/);
+});
+
+test('a browser from before URL.canParse, with the chapters of a video', async () => {
+	await context.addInitScript(() => { delete URL.canParse; });
+	await changeList(data => { data.help = { ...data.help, guideUrl: 'https://www.youtube.com/watch?v=x', guideName: 'A video', chapters: [{ time: '2:05', name: 'What you need' }] }; });
+	await open('/downloads/?aio=wii');
+	assert.equal(await page.evaluate(() => typeof URL.canParse), 'undefined');
+	await button('Only the loader').click();
+	const [download] = await Promise.all([page.waitForEvent('download'), button('Download ZIP').click()]);
+	assert.ok((await readDownload(download)).files.length > 0);
+	await button("I'm lost").click();
+	const chapter = page.locator('a', { hasText: 'What you need' });
+	for (let step = 0; step < 10 && !await chapter.count(); step++) {
+		await button('Next').click();
+	}
+	assert.equal(await chapter.getAttribute('href'), 'https://www.youtube.com/watch?v=x&t=125s');
 });

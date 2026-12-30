@@ -391,6 +391,53 @@ test('settings: a warning when a font with this name is there already', async ()
 	await page.getByRole('group', { name: 'Font', exact: true }).getByText('Lobster', { exact: true }).waitFor();
 });
 
+test('settings: the panel has the font as well, right after saving', async () => {
+	await fakeFonts();
+	const pick = async name => {
+		await button('Choose font').click();
+		await top().getByText(/20\d fonts/).waitFor();
+		await label('Search').fill(name);
+		await top().locator('.aio-font', { has: page.getByText(name, { exact: true }) }).click();
+	};
+	const save = async () => { await button('Save settings').click(); await toast('Saved'); };
+	const fontOf = node => node.evaluate(one => getComputedStyle(one).fontFamily);
+	const loaded = name => page.waitForFunction(part => {
+		const links = [...document.querySelectorAll('link[href*="/font.css"]')];
+		return part ? links.length === 1 && links[0].href.includes(part) && [...document.fonts].some(({ family, status }) => /AIO Downloader/.test(family) && status === 'loaded')
+			: !links.length && ![...document.fonts].some(({ family }) => /AIO Downloader/.test(family));
+	}, name);
+	await page.goto(`${PANEL}#settings`);
+	await pick('DM Sans');
+	await save();
+	await page.reload();
+	await button('Choose font').waitFor();
+	await loaded('/dm-sans/');
+	await button('Choose font').click();
+	await top().getByText(/20\d fonts/).waitFor();
+	for (const node of [page.locator('#aio-admin h1'), button('Save settings'), page.getByLabel('Largest file in MB', { exact: true }), top().getByRole('heading', { name: 'Choose font' }), label('Search'), label('Kind')]) {
+		assert.match(await fontOf(node), /^"AIO Downloader"/, String(node));
+	}
+	assert.doesNotMatch(await fontOf(page.locator('#adminmenu .wp-menu-name').first()), /AIO Downloader/, 'WordPress keeps its own');
+	await top().locator('.aio-font', { hasText: 'Lobster' }).first().locator('.aio-font-sample').evaluate(async node => {
+		while (!/aio-preview/.test(node.style.fontFamily)) { await new Promise(done => { setTimeout(done, 50); }); }
+	});
+	await button('Import a font').click();
+	await label('Normal').setInputFiles(DM_SANS);
+	await label('Name').fill('Panel test');
+	await button('Import', top()).click();
+	await page.getByRole('group', { name: 'Font', exact: true }).getByText('Panel test', { exact: true }).waitFor();
+	await loaded('/dm-sans/');
+	await save();
+	assert.match(await fontOf(page.locator('.aio-toast')), /^"AIO Downloader"/);
+	await loaded('/own.');
+	await pick('Same as the website');
+	await save();
+	await loaded('');
+	await pick('DM Sans');
+	await save();
+	await loaded('/dm-sans/');
+});
+
 test('settings: bold of an own font, and the window of the file field', async () => {
 	await fakeFonts(null);
 	await page.goto(`${PANEL}#settings`);

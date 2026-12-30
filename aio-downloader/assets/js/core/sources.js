@@ -7,6 +7,18 @@ const PCS = ['windows', 'linux', 'mac'];
 export const optionKey = id => OPTION + id;
 /** The choice a file is for, or null if it is for something else. */
 export const optionOf = key => (key.startsWith(OPTION) ? key.slice(OPTION.length) : null);
+/** Whether a text is a complete address. Only browsers without URL.canParse (Chrome before 120, Safari before 17) take the other way. */
+export function isUrl(text) {
+	if (URL.canParse) {
+		return URL.canParse(text);
+	}
+	try {
+		return Boolean(new URL(text));
+	} catch {
+		return false;
+	}
+}
+
 export const isForPc = item => PCS.some(key => item.sources[key]);
 
 /**

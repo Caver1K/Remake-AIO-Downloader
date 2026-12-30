@@ -17,7 +17,7 @@ const STEP = 60;
 export function fromCatalogue(fonts) {
 	return fonts.filter(font => font.id !== 'dm-sans' && !USELESS.test(font.id) && KINDS[font.category] && font.subsets?.length && font.weights?.length && font.styles?.length).map(({ id, family, category, subsets, weights, styles, defSubset }) => {
 		const latin = subsets.includes('latin');
-		const weight = weights.toSorted((a, b) => Math.abs(a - 400) - Math.abs(b - 400) || b - a)[0];
+		const weight = [...weights].sort((a, b) => Math.abs(a - 400) - Math.abs(b - 400) || b - a)[0];
 		return { id, name: family, category, latin, url: `${FILES}/${id}@latest/${latin ? 'latin' : defSubset}-${weight}-${styles.includes('normal') ? 'normal' : styles[0]}.woff2` };
 	}).sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -99,9 +99,9 @@ export function fontView(api, { fonts, font: saved, font_history: history }, pic
 		fonts.lost && !picked && notice(`The files of the chosen font are gone, so visitors see DM Sans. ${saved.startsWith('own.') ? 'Import the font again' : 'Choose the font once more'} to get it back.`),
 		el('p', { class: 'aio-inline' }, el('strong', {}, font.name), picked && el('span', { class: 'aio-mark' }, 'Not saved yet'),
 			font.visitors && el('span', { class: 'description' }, `${formatSize(font.visitors)} per visitor, only at the first visit`)),
-		font.id === '' ? el('p', { class: 'description' }, 'The page has the font of your theme.') : sample,
+		font.id === '' ? el('p', { class: 'description' }, 'The page has the font of your theme, and this panel that of WordPress.') : sample,
 		el('div', { class: 'aio-field' }, change,
-			el('p', { class: 'description' }, 'For the whole download page. A font from the catalogue is copied to this site when you save, so visitors never load a font from another company.')));
+			el('p', { class: 'description' }, 'For the whole download page and this panel. A font from the catalogue is copied to this site when you save, so visitors never load a font from another company.')));
 }
 
 /** Whether the server has to get this font from the catalogue. */
@@ -124,6 +124,20 @@ export function watchFetch(api, font) {
 	};
 	timer = setTimeout(look, 700);
 	return () => { isWaiting = false; clearTimeout(timer); };
+}
+
+/** Gives the panel the saved font without a reload. */
+export function showFont({ css }) {
+	const old = document.querySelector('link#aio-font-css');
+	if ((old?.href ?? '') === css) {
+		return;
+	}
+	const isDone = () => old?.remove();
+	if (css) { // The old font stays until the new one is there.
+		document.head.append(el('link', { id: 'aio-font-css', rel: 'stylesheet', href: css, onload: isDone, onerror: isDone }));
+	} else {
+		isDone();
+	}
 }
 
 const sameName = name => name.trim().replace(/\s+/g, ' ').toLowerCase();

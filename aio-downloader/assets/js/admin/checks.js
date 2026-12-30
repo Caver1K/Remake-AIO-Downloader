@@ -115,7 +115,10 @@ export async function checkConflicts(context) {
 /** Only downloads that one visitor can tick together: same PC system, same model and same choices. */
 export function conflictsBetween(found, models) {
 	const conflicts = new Map();
-	const files = Map.groupBy(found.filter(({ system }) => optionOf(system)), ({ item }) => item.section);
+	const files = new Map();
+	for (const entry of found.filter(({ system }) => optionOf(system))) {
+		files.set(entry.item.section, [...files.get(entry.item.section) ?? [], entry]);
+	}
 	/** Every way to choose something in each dropdown: section -> file. */
 	const choices = [...files].reduce((ways, [section, entries]) => ways.flatMap(way =>
 		[...new Set(entries.map(({ system }) => system))].map(key => ({ ...way, [section]: key }))), [{}]);

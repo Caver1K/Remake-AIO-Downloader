@@ -1,5 +1,5 @@
 /** The built-in texts of the "I'm lost" tutorial. Every console can have its own, see "Edit tutorial" in the panel. */
-import { isForPc } from '#aio/sources';
+import { isForPc, isUrl } from '#aio/sources';
 
 /** The usual folder of each console on its SD card. */
 export const FOLDERS = { wii: 'apps', 'wii-u': 'wiiu', vwii: 'apps', switch: 'switch' };
@@ -198,7 +198,7 @@ export function readChapters(text) {
 
 /** The address that starts the video at a time, or null if it is not a video on YouTube. */
 export function chapterLink(guideUrl, time) {
-	const url = URL.canParse(guideUrl) ? new URL(guideUrl) : null;
+	const url = isUrl(guideUrl) ? new URL(guideUrl) : null;
 	if (!url || !/^((www|m)\.)?youtube\.com$|^youtu\.be$/.test(url.hostname)) {
 		return null;
 	}

@@ -135,7 +135,7 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 	const wholeCards = (ids = []) => new Set(ids.flatMap(sameCard));
 	const state = {
 		ticked: wholeCards(saved.ticked ?? wanted?.items),
-		// Stays until another one or "Clear", so its zip settings stay too.
+		// Stays until another one or "Clear", so its zip settings stay too, also when the ticks are changed.
 		preset: data.presets.find(({ id }) => id === ('preset' in saved ? saved.preset : wanted?.id))?.id ?? null,
 		system: Object.hasOwn(SYSTEMS, saved.system) ? saved.system : guessSystem(navigator),
 		options: Object.fromEntries([...dropdowns].map(([section, { options }]) => [section, (options.find(({ id }) => id === saved.options?.[section]) ?? options[0]).id])),
@@ -268,6 +268,7 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 	const controls = (model || browse) && el('div', { class: 'aio-controls' }, model, browse);
 	const presetButtons = data.presets.map(preset => ({
 		id: preset.id,
+		items: preset.items,
 		node: el('button', { type: 'button', class: 'aio-preset', 'aria-pressed': 'false', onclick: () => applyPreset(preset) },
 			el('span', { class: 'aio-preset-name' }, preset.name),
 			preset.description && el('span', { class: 'aio-description' }, preset.description)),
@@ -343,8 +344,9 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 			state.cleared = null;
 		}
 		undo.hidden = !state.cleared;
-		for (const { id, node } of presetButtons) {
-			node.setAttribute('aria-pressed', String(id === state.preset && data.presets.find(preset => preset.id === id).items.every(item => state.ticked.has(item))));
+		for (const { id, items, node } of presetButtons) { // Only marked as long as nothing is added or taken away.
+			const own = wholeCards(items);
+			node.setAttribute('aria-pressed', String(id === state.preset && own.size === state.ticked.size && [...own].every(item => state.ticked.has(item))));
 		}
 		for (const node of [button, card].filter(Boolean)) {
 			node.disabled = state.busy || !chosen().length;

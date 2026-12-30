@@ -49,10 +49,11 @@ class AIO_Fonts {
 	}
 
 	/** Adds the font to the page. The browser keeps its files. */
-	public static function enqueue(): void {
+	/** @param string $after the style sheet it belongs to */
+	public static function enqueue(string $after): void {
 		$font = self::current();
 		if ($font) {
-			wp_enqueue_style('aio-font', self::url($font['id']) . '/font.css', ['aio-public'], $font['version']);
+			wp_enqueue_style('aio-font', self::url($font['id']) . '/font.css', [$after], $font['version']);
 		}
 	}
 
@@ -64,6 +65,7 @@ class AIO_Fonts {
 		$current = self::current();
 		return [
 			'current' => $current ? self::view($current) : null,
+			'css' => $current ? self::url($current['id']) . "/font.css?ver={$current['version']}" : '',
 			'lost' => $id !== '' && !self::find($id),
 			'builtIn' => self::view(self::find(self::DEFAULT)),
 			'own' => array_map([self::class, 'view'], $own),

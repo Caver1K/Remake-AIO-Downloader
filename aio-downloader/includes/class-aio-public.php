@@ -13,7 +13,7 @@ class AIO_Public {
 	public static function shortcode($attributes): string {
 		$console = AIO_Schema::slug((string) (shortcode_atts(['console' => ''], $attributes)['console'])); // "Wii U" is wii-u.
 		wp_enqueue_style('aio-public');
-		AIO_Fonts::enqueue();
+		AIO_Fonts::enqueue('aio-public');
 		wp_enqueue_script('aio-jszip');
 		wp_enqueue_script_module('aio-public');
 

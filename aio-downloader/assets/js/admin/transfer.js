@@ -183,7 +183,7 @@ function mergeNames(own, given, needed, all, usesDropdown = () => false) {
 	}
 	const order = all ? [...ids.values()] : [];
 	const place = ({ id }) => (order.includes(id) ? order.indexOf(id) : order.length);
-	return { list: list.toSorted((a, b) => place(a) - place(b)), ids, options };
+	return { list: [...list].sort((a, b) => place(a) - place(b)), ids, options };
 }
 
 /** Choices that are there stay, because downloads which are there can have files for them. */

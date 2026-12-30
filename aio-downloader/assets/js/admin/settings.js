@@ -3,7 +3,7 @@ import { el } from '#aio/browser';
 import { formatSize } from '#aio/download';
 import { CHOICE, choiceTexts } from '#aio/help';
 import { GROUPS, ownTexts, TEXTS } from '#aio/texts';
-import { fontView, isFetched, watchFetch } from '#aio-admin/fonts';
+import { fontView, isFetched, showFont, watchFetch } from '#aio-admin/fonts';
 import { ask, button, checkField, clearFields, markField, run, selectField, signButton, textField, toast } from '#aio-admin/ui';
 
 const MONTH = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -99,6 +99,7 @@ export async function settingsView(app) {
 			pickedFont = null;
 			newTokens = [''];
 			draw(saved);
+			showFont(saved.fonts);
 			toast('Saved', wasFetched ? { progress: 1 } : {});
 		});
 		const saved = settings.github.filter(({ id }) => id);

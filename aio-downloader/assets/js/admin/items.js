@@ -4,7 +4,7 @@ import { formatSize } from '#aio/download';
 import { FOLDERS } from '#aio/help';
 import { suggestPattern } from '#aio/rules';
 import { itemFromShop } from '#aio/shop';
-import { isForPc, needsSite, optionKey, optionOf } from '#aio/sources';
+import { isForPc, isUrl, needsSite, optionKey, optionOf } from '#aio/sources';
 import { openFileChooser } from '#aio-admin/files';
 import { assetPattern, driveId, driveLink, itemFromStore, openReleasePicker, openStorePicker } from '#aio-admin/pickers';
 import { ask, button, checkField, choose, newId, notice, openPanel, run, selectField, signButton, textField, touched } from '#aio-admin/ui';
@@ -50,7 +50,7 @@ export function frozenRelease(url) {
 
 /** The part of an address that looks like one certain version, as in ".../Tool-1.2.exe". "" if there is none. */
 export function fixedPart(url) {
-	if (!URL.canParse(url)) {
+	if (!isUrl(url)) {
 		return '';
 	}
 	const parts = new URL(url).pathname.split('/').filter(Boolean).map(part => {
@@ -85,7 +85,7 @@ export function isComplete(source) {
 	switch (source.type) {
 		case 'github': return /^[\w-]+\/[\w.-]+$/.test(source.repo) && source.asset !== '';
 		case 'drive': return source.fileId !== '';
-		case 'url': return URL.canParse(source.url) && source.url.startsWith('https://');
+		case 'url': return isUrl(source.url) && source.url.startsWith('https://');
 		default: return /^[\w.-]+$/.test(source.slug);
 	}
 }

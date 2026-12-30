@@ -200,7 +200,7 @@ The site uses port 8080. If another program already uses it, change `AIO_PORT` i
 
 Open [Releases](https://github.com/Caver1K/Remake-AIO-Downloader/releases) and download `aio-downloader-....zip` from the newest one.
 
-You can also make it yourself: run `dev\setup.bat zip` on Windows or `dev/setup.sh zip` on any other system. The zip is then in the folder `dist`, for example `dist/aio-downloader-1.1.0.zip`.
+You can also make it yourself: run `dev\setup.bat zip` on Windows or `dev/setup.sh zip` on any other system. The zip is then in the folder `dist`, for example `dist/aio-downloader-1.1.1.zip`.
 
 Do not use the zip from GitHub's green **Code** button or a release's **Source code**. It holds the whole project, and WordPress cannot install that.
 
@@ -471,7 +471,7 @@ Under **Edit console**, each console can have one short **Description**. Visitor
 
 ### Presets
 
-A preset ticks several downloads at once. Presets are at the side of the page, on phones above the list. Visitors can still change every tick.
+A preset ticks several downloads at once. Presets are at the side of the page, on phones above the list. Visitors can still change every tick. The preset is only highlighted while the ticks are exactly its own, but its zip settings stay until another preset or **Clear** is clicked.
 
 In the panel you choose their order, the downloads in each, and the final zip: its name, a folder around everything, and with **Choose files and folders** what stays, what is left out and what goes to another folder. **Duplicate** copies a preset. **Copy link** gives a link that opens the page with that preset ticked.
 
@@ -491,7 +491,7 @@ The tutorial where visitors choose their console is in the **Settings**. Further
 
 ### The font
 
-**Settings > Font** changes the font of the whole download page. Only the log keeps its own, and the panel stays as it is.
+**Settings > Font** changes the font of the whole download page and of the panel. Only the log keeps its own, and so does the rest of the WordPress admin.
 
 1. Click **Choose font**. The search finds fonts by their name, **Kind** shows only one sort, and **Preview text** shows your own words in every font.
 2. Click a font, then **Save settings**. Your site gets the files of the font at that moment, and a bar shows how far it is. If that fails, visitors keep the font they had.
@@ -499,7 +499,7 @@ The tutorial where visitors choose their console is in the **Settings**. Further
 - **The chosen font and the 5 before it** are at the top of the window.
 - **More than 3,000 fonts** come from [Fontsource](https://fontsource.org), which has nearly all of Google Fonts and many others. They are free to use on websites. Fonts whose letters nobody can read, such as barcodes and emojis, are left out.
 - **Your own fonts:** click **Import a font** in the same window. WOFF2, WOFF, TTF and OTF work, with a second file for bold if you have one. The license of the font has to allow using it on a website. Your fonts stay on the site until you delete them with the **✕**.
-- **Same as the website** loads no font and uses that of your theme.
+- **Same as the website** loads no font. The page then has that of your theme, and the panel that of WordPress.
 - **Privacy:** visitors get the font only from your site, never from Fontsource or Google. Only the previews in the window come from there, straight into the browser of the person who opens it.
 - **Traffic:** most fonts are 20 to 60 KB for each visitor, once. The settings show the number for the chosen one. A font with a single weight has no real bold, so browsers thicken it themselves.
 - The files are in `wp-content/uploads/aio-downloader-fonts`. DM Sans is in the plugin itself.
@@ -563,7 +563,7 @@ The page looks old or does not load after an update: empty the cache of your cac
 | `php tests/php/run.php` | PHP parts that work without WordPress |
 | `npm test` | JavaScript parts that work without a browser, such as unpacking, file rules and making the zip. Needs Node.js 21 or newer |
 | `dev/test-wp.sh` | The plugin inside a separate test WordPress |
-| `dev/test-e2e.sh` | The page and the panel in a real browser. Needs Playwright |
+| `dev/test-e2e.sh` | The page and the panel in a real browser. Needs Playwright. `TEST_BROWSER=/path/to/chrome` takes another Chrome, such as an old one |
 | `node --test tests/live/full-run.mjs` | Makes zips with the real files from the internet, on the local site. Needs Playwright. Set **Seconds between two zips of one visitor** to `0` first |
 
 `dev/setup.sh` has to have run once before the last three.

@@ -3,6 +3,7 @@ import { el, picture } from '#aio/browser';
 import { formatSize } from '#aio/download';
 import { covers, suggestPattern } from '#aio/rules';
 import { isMadeFor, itemFromShop, loadShop, loadStore, shopSlug } from '#aio/shop';
+import { isUrl } from '#aio/sources';
 import { notice, openPanel, selectField, textField } from '#aio-admin/ui';
 
 // Homebrew stores ----------------------------------------------------------------
@@ -73,7 +74,7 @@ function appPicker(title) {
 		if (current !== latest) {
 			return; // Another store was chosen meanwhile.
 		}
-		const rows = apps.toSorted((a, b) => a.name.localeCompare(b.name)).map(({ app, name, version, author, category, short, icon, slug, marks }) => ({
+		const rows = [...apps].sort((a, b) => a.name.localeCompare(b.name)).map(({ app, name, version, author, category, short, icon, slug, marks }) => ({
 			category,
 			text: [name, slug, author, short].join(' ').toLowerCase(),
 			node: el('button', { type: 'button', class: 'aio-app', onclick: () => onPick(app) },
@@ -130,7 +131,7 @@ export const driveLink = id => (id ? `https://drive.google.com/file/d/${id}/view
 
 /** The id of a file on Google Drive, from its share link. Null for anything else, such as a folder. */
 export function driveId(link) {
-	const url = URL.canParse(link) ? new URL(link) : null;
+	const url = isUrl(link) ? new URL(link) : null;
 	if (!url || !/^(drive|docs|drive\.usercontent)\.google\.com$/.test(url.hostname) || url.pathname.includes('/folders/')) {
 		return null;
 	}

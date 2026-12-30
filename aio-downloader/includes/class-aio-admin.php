@@ -46,6 +46,7 @@ class AIO_Admin {
 	public static function scripts(string $hook): void {
 		if ($hook === 'toplevel_page_' . self::PAGE) {
 			wp_enqueue_style('aio-admin');
+			AIO_Fonts::enqueue('aio-admin');
 			wp_enqueue_script('aio-jszip');
 			wp_enqueue_script_module('aio-admin');
 		}

@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSZip } from '../../js/vendor.js';
 
-export const { chromium } = createRequire(import.meta.url)('playwright');
+const playwright = createRequire(import.meta.url)('playwright');
+/** TEST_BROWSER is the program of another Chrome, such as an old one. */
+export const chromium = { launch: options => playwright.chromium.launch({ ...options, ...(process.env.TEST_BROWSER && { executablePath: process.env.TEST_BROWSER, args: ['--headless=new', ...(options?.args ?? [])] }) }) };
 export const SITE = process.env.TEST_SITE ?? 'http://localhost:8081';
 export { JSZip };
 

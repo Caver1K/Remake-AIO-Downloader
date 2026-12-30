@@ -34,11 +34,20 @@ $page = function (): string {
 	return in_array('aio-font', wp_styles()->queue, true) ? wp_styles()->registered['aio-font']->src : '';
 };
 $current = fn() => AIO_Fonts::current();
+$panel = function (): string {
+	wp_styles()->registered = array_diff_key(wp_styles()->registered, ['aio-font' => 1]);
+	wp_styles()->queue = [];
+	AIO_Admin::scripts('toplevel_page_aio-downloader');
+	return in_array('aio-font', wp_styles()->queue, true) ? wp_styles()->registered['aio-font']->src : '';
+};
 $folders = fn() => array_map('basename', glob(AIO_Fonts::dir() . '/*') ?: []);
 
 check('DM Sans is the default, from the plugin itself', AIO_Settings::get('font') === 'dm-sans' && $current()['name'] === 'DM Sans' && $page() === AIO_URL . 'assets/fonts/dm-sans/font.css' && $hub->asked === [], $page());
+check('the panel has it as well', $panel() === $page() && AIO_Fonts::state()['css'] === $page() . '?ver=' . $current()['version'], [$panel(), AIO_Fonts::state()['css']]);
 check('the same as the website: nothing is loaded', AIO_Settings::set(['font' => '']) === true && $page() === '' && $current() === null);
+check('nor in the panel', $panel() === '' && AIO_Fonts::state()['css'] === '');
 check('a font of the catalogue', AIO_Settings::set(['font' => 'test-font']) === true && AIO_Settings::get('font') === 'test-font' && $current()['name'] === 'Test "Font"', $current());
+check('also for the panel', $panel() !== '' && $panel() === $page());
 check('is fetched once: normal and bold, every script, the Latin letters last', array_slice(array_map('basename', $hub->asked), 1) === ['greek-400-normal.woff2', 'latin-400-normal.woff2', 'greek-700-normal.woff2', 'latin-700-normal.woff2'], $hub->asked);
 $address = $page();
 $css = aio_get(str_replace('http://localhost:8081/', 'http://wordpress-test/', $address));

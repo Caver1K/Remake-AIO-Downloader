@@ -2,6 +2,12 @@
 
 The release on GitHub shows the part of its version.
 
+## 1.1.1
+
+- **Older browsers:** the page did not load in browsers from before 2024, such as Kiwi Browser, if the guide of the console is a video with chapters. In the panel, some buttons did not work there, and parts of it were white.
+- **The font setting** also changes the font of the panel, right after saving. With **Same as the website**, the panel has the font of WordPress.
+- **Presets** are only highlighted as long as the ticks are exactly those of the preset.
+
 ## 1.1.0
 
 - **Font of the download page:** choose one of more than 3,000 under **Settings > Font**, with a search and a preview, or import your own.
