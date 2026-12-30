@@ -8,12 +8,14 @@ const FILES = 'https://cdn.jsdelivr.net/fontsource/fonts';
 const KINDS = { 'sans-serif': 'Sans serif', serif: 'Serif', display: 'Display', handwriting: 'Handwriting', monospace: 'Monospace', own: 'My own' };
 const SAMPLE = 'Homebrew apps and games, 100% ready for your SD card';
 const SITE = { id: '', name: 'Same as the website', category: '', latin: true, url: '' };
+/** Fonts whose letters nobody can read (invisible, bars, codes, pictures), and two whose files are missing in the catalogue. */
+const USELESS = /^(adobe-blank|redacted|flow-|libre-barcode|linefont|wavefont|yarndings|noto-(color-)?emoji|chiron-(hei|sung)-hk$)/;
 /** So many are added at once while scrolling. */
 const STEP = 60;
 
-/** The fonts of the catalogue that have letters. DM Sans is in the plugin already. */
+/** The fonts of the catalogue whose letters can be read. DM Sans is in the plugin already. */
 export function fromCatalogue(fonts) {
-	return fonts.filter(font => font.id !== 'dm-sans' && KINDS[font.category] && font.subsets?.length && font.weights?.length && font.styles?.length).map(({ id, family, category, subsets, weights, styles, defSubset }) => {
+	return fonts.filter(font => font.id !== 'dm-sans' && !USELESS.test(font.id) && KINDS[font.category] && font.subsets?.length && font.weights?.length && font.styles?.length).map(({ id, family, category, subsets, weights, styles, defSubset }) => {
 		const latin = subsets.includes('latin');
 		const weight = weights.toSorted((a, b) => Math.abs(a - 400) - Math.abs(b - 400) || b - a)[0];
 		return { id, name: family, category, latin, url: `${FILES}/${id}@latest/${latin ? 'latin' : defSubset}-${weight}-${styles.includes('normal') ? 'normal' : styles[0]}.woff2` };
@@ -34,6 +36,32 @@ export function search(fonts, text, category = '') {
 export function nameOf(file) {
 	const name = file.replace(/\.[a-z0-9]+$/i, '').replace(/\[.*\]/, '').replace(/[-_]+/g, ' ').trim();
 	return name.replace(/ (regular|normal|variablefont.*)$/i, '').slice(0, 60);
+}
+
+/** Tells by the ink of the same text in normal and bold if a font really has a bold. */
+export const hasBold = (normal, bold) => normal > 0 && bold > normal * 1.05;
+
+/** Whether one file has every weight. Only the browser can look into every kind of file. */
+async function hasEveryWeight(bytes) {
+	const face = await new FontFace('aio-weights', bytes, { weight: '100 1000' }).load();
+	document.fonts.add(face);
+	try {
+		const pen = el('canvas', { width: '600', height: '90' }).getContext('2d', { willReadFrequently: true });
+		const text = 'Hamburg 0123';
+		const width = other => { pen.font = `60px "aio-weights", ${other}`; return pen.measureText(text).width; };
+		if (width('monospace') !== width('serif')) {
+			return false; // It does not have these letters, so they would be those of another font.
+		}
+		const ink = weight => {
+			pen.clearRect(0, 0, 600, 90);
+			pen.font = `${weight} 60px "aio-weights"`;
+			pen.fillText(text, 5, 65);
+			return pen.getImageData(0, 0, 600, 90).data.reduce((sum, value, i) => (i % 4 === 3 ? sum + value : sum), 0);
+		};
+		return hasBold(ink(400), ink(700));
+	} finally {
+		document.fonts.delete(face);
+	}
 }
 
 const families = new Map();
@@ -67,12 +95,12 @@ export function fontView(api, { fonts, font: saved }, picked, onPick) {
 	change.dataset.field = 'font';
 	return el('fieldset', { class: 'aio-font-part' },
 		el('legend', {}, 'Font'),
-		fonts.lost && !picked && notice('The files of the chosen font are gone, so visitors see DM Sans. Choose the font once more to get it back.'),
+		fonts.lost && !picked && notice(`The files of the chosen font are gone, so visitors see DM Sans. ${saved.startsWith('own.') ? 'Import the font again' : 'Choose the font once more'} to get it back.`),
 		el('p', { class: 'aio-inline' }, el('strong', {}, font.name), picked && el('span', { class: 'aio-mark' }, 'Not saved yet'),
 			font.visitors && el('span', { class: 'description' }, `${formatSize(font.visitors)} per visitor, only at the first visit`)),
 		font.id === '' ? el('p', { class: 'description' }, 'The page has the font of your theme.') : sample,
 		el('div', { class: 'aio-field' }, change,
-			el('p', { class: 'description' }, 'For the whole download page. A font from the catalogue is copied to this site when you save, so visitors never load anything from another company.')));
+			el('p', { class: 'description' }, 'For the whole download page. A font from the catalogue is copied to this site when you save, so visitors never load a font from another company.')));
 }
 
 /** The window with all fonts. */
@@ -213,6 +241,9 @@ function importFont(api, most, onDone) {
 					await check(one, part);
 					body.append(part, one);
 				}
+			}
+			if (!files.bold && await hasEveryWeight(await files.regular?.arrayBuffer() ?? new ArrayBuffer(0)).catch(() => false)) {
+				body.append('every_weight', '1');
 			}
 			onDone(await api('POST', '/admin/fonts', body));
 		},

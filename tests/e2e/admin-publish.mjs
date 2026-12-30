@@ -306,6 +306,44 @@ test('settings: an own font, without the catalogue', async () => {
 	await top().locator('.aio-font', { hasText: 'My own' }).waitFor({ state: 'detached' });
 });
 
+test('settings: bold of an own font, and the window of the file field', async () => {
+	await fakeFonts(null);
+	await page.goto(`${PANEL}#settings`);
+	const weightOf = async file => {
+		await button('Choose font').click();
+		await button('Import a font').click();
+		await label('Normal').setInputFiles(new URL(`./lib/fonts/${file}`, import.meta.url).pathname);
+		const answer = page.waitForResponse(/v1\/admin\/fonts/);
+		await button('Import', top()).click();
+		const { id, own } = await (await answer).json();
+		return (await (await context.request.get(own.find(one => one.id === id).url.replace(/[^/]+$/, 'font.css'))).text()).match(/font-weight: ([\d ]+);/)[1];
+	};
+	assert.equal(await weightOf('all-weights.woff2'), '100 1000');
+	assert.equal(await weightOf('only-size.woff2'), '400', 'so the browser makes the bold');
+
+	await button('Choose font').click();
+	await button('Import a font').click();
+	await label('Normal').dispatchEvent('cancel', { bubbles: true });
+	await page.waitForTimeout(300);
+	assert.equal(await label('Normal').count(), 1, 'closing the file dialog leaves the window open');
+	await page.keyboard.press('Escape');
+	await label('Normal').waitFor({ state: 'detached' });
+});
+
+test('settings: the files of the font are gone', async () => {
+	let lost = 'own.12345678';
+	await page.route(/v1\/admin\/settings/, async route => {
+		const response = await route.fetch();
+		const json = await response.json();
+		return route.fulfill({ response, json: { ...json, font: lost, fonts: { ...json.fonts, lost: true } } });
+	});
+	await page.goto(`${PANEL}#settings`);
+	await page.getByText(/so visitors see DM Sans. Import the font again/).waitFor();
+	lost = 'lobster';
+	await page.reload();
+	await page.getByText(/so visitors see DM Sans. Choose the font once more/).waitFor();
+});
+
 test('a new editor can log in and sees only the ticked console', async () => {
 	await page.goto(`${PANEL}#users`);
 	await button('Add user').click();

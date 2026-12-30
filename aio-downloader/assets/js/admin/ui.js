@@ -217,7 +217,12 @@ export function openPanel({ title, body, onSave, publish, onClose = () => {}, sa
 	};
 	node.addEventListener('input', change);
 	node.addEventListener('change', change);
-	node.addEventListener('cancel', event => { event.preventDefault(); tryClose(); });
+	node.addEventListener('cancel', event => {
+		if (event.target === node) { // Not the file dialog of a field, which says the same when it is closed.
+			event.preventDefault();
+			tryClose();
+		}
+	});
 	onClickBeside(node, tryClose);
 	node.addEventListener('keydown', event => {
 		if (enter && event.key === 'Enter' && event.target.tagName === 'INPUT') {

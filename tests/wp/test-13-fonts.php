@@ -6,12 +6,13 @@ wp_set_current_user($admin);
 $before = AIO_Settings::all();
 delete_option('aio_settings');
 $dm = file_get_contents(AIO_DIR . 'assets/fonts/dm-sans/latin-400.woff2');
-$hub = (object) ['asked' => [], 'file' => $dm, 'status' => 200, 'json' => null, 'base' => 'https://cdn.jsdelivr.net/fontsource/fonts/'];
+$hub = (object) ['asked' => [], 'meanwhile' => null, 'file' => $dm, 'status' => 200, 'json' => null, 'base' => 'https://cdn.jsdelivr.net/fontsource/fonts/'];
 $fake = function ($pre, $args, $url) use ($hub) {
 	if (!str_contains($url, 'fontsource')) {
 		return $pre;
 	}
 	$hub->asked[] = $url;
+	$hub->meanwhile && ($hub->meanwhile)();
 	$reply = fn(string $body, int $code = 200) => ['response' => ['code' => $code, 'message' => ''], 'headers' => [], 'cookies' => [], 'filename' => null, 'body' => $body];
 	if (!str_starts_with($url, 'https://api.fontsource.org/v1/fonts/')) {
 		return $hub->status === 200 ? $reply($hub->file) : $reply('gone', $hub->status);
@@ -75,6 +76,43 @@ array_map('unlink', glob(AIO_Fonts::dir() . '/other-font/*'));
 check('its files are gone: DM Sans', $current()['id'] === 'dm-sans' && str_contains($page(), 'dm-sans') && AIO_Fonts::state()['lost'] === true);
 check('saving it once more brings it back', AIO_Settings::set(['font' => 'other-font']) === true && $current()['id'] === 'other-font' && AIO_Fonts::state()['lost'] === false);
 
+foreach (glob(AIO_Fonts::dir() . '/other-font/*.woff2') as $gone) {
+	unlink($gone);
+}
+check('also when only some of its files are gone', AIO_Fonts::state()['lost'] === true && $current()['id'] === 'dm-sans');
+check('and saving it brings those back too', AIO_Settings::set(['font' => 'other-font']) === true && AIO_Fonts::state()['lost'] === false && count(glob(AIO_Fonts::dir() . '/other-font/*.woff2')) === 4);
+
+// Someone else saves the settings while the font is fetched. That is another process, so it goes straight into the database.
+$hub->meanwhile = function () use ($hub) {
+	global $wpdb;
+	$now = unserialize($wpdb->get_var("SELECT option_value FROM $wpdb->options WHERE option_name = 'aio_settings'"));
+	$wpdb->update($wpdb->options, ['option_value' => serialize(['max_mb' => 321, 'github_tokens' => ['other']] + $now)], ['option_name' => 'aio_settings']);
+	$hub->meanwhile = null;
+};
+check('what someone else saves during the fetch stays', AIO_Settings::set(['font' => 'third-font', 'zip_wait' => 7]) === true
+	&& [AIO_Settings::get('max_mb'), AIO_Settings::get('github_tokens'), AIO_Settings::get('zip_wait'), AIO_Settings::get('font')] === [321, ['other'], 7, 'third-font'], AIO_Settings::all());
+AIO_Settings::set(['max_mb' => 500, 'zip_wait' => 60]);
+$count = count($hub->asked);
+check('nothing is fetched if another field is wrong', is_wp_error($r = AIO_Settings::set(['font' => 'fourth-font', 'max_mb' => 'x'])) && $r->get_error_data()['field'] === 'max_mb' && count($hub->asked) === $count);
+
+// The catalogue names weights and styles that have no files.
+$one = fn(string $id) => ['url' => ['woff2' => "https://cdn.jsdelivr.net/fontsource/fonts/$id@1.0/latin-200-italic.woff2"]];
+$hub->json = ['family' => 'Gaps', 'weights' => [100, 200, 400], 'styles' => ['italic', 'normal'], 'subsets' => ['latin'], 'defSubset' => 'latin', 'variants' => ['100' => ['normal' => []], '200' => ['italic' => ['latin' => $one('gaps')]]]];
+check('then those with files are taken', AIO_Settings::set(['font' => 'gaps']) === true && str_contains($css = file_get_contents(AIO_Fonts::dir() . '/gaps/font.css'), 'font-weight: 200; font-style: italic') && substr_count($css, '@font-face') === 1, $css ?? '');
+$hub->json['variants'] = [];
+check('and without any it says so', is_wp_error($r = AIO_Settings::set(['font' => 'no-files'])) && str_contains($r->get_error_message(), 'no files') && AIO_Settings::get('font') === 'gaps', $r);
+$hub->json = null;
+AIO_Fonts::tidy();
+AIO_Settings::set(['font' => 'other-font']);
+AIO_Fonts::tidy();
+$notes = [];
+set_error_handler(function ($level, $text) use (&$notes) { error_reporting() & $level && $notes[] = $text; return true; });
+AIO_Settings::set(['font' => 'quiet-font']);
+restore_error_handler();
+check('storing a font leaves nothing in the error log', $notes === [], $notes);
+AIO_Settings::set(['font' => 'other-font']);
+AIO_Fonts::tidy();
+
 // Own fonts
 $rest = function (string $method, string $path, int $user, array $body = [], array $files = []): array {
 	wp_set_current_user($user);
@@ -97,6 +135,14 @@ check('an own font', $r['status'] === 200 && preg_match('/^own\.[a-f0-9]{8}$/', 
 check('no program and no path from outside gets onto the server', !preg_grep('/php|evil/', array_map('basename', glob(AIO_Fonts::dir() . "/$own/*"))) && count(glob(AIO_Fonts::dir() . "/$own/*")) === 4, glob(AIO_Fonts::dir() . "/$own/*"));
 $css = file_get_contents(AIO_Fonts::dir() . "/$own/font.css");
 check('normal and bold', str_contains($css, 'font-weight: 400') && str_contains($css, 'font-weight: 700'), $css);
+$every = file_get_contents(dirname(__DIR__) . '/e2e/lib/fonts/all-weights.woff2');
+$weight = function (array $body) use ($rest, $boss, $every) {
+	$id = $rest('POST', 'admin/fonts', $boss, ['name' => 'x'] + $body, ['regular' => $every])['data']['id'];
+	$css = file_get_contents(AIO_Fonts::dir() . "/$id/font.css");
+	$rest('DELETE', "admin/fonts/$id", $boss);
+	return preg_match('/font-weight: ([\d ]+);/', $css, $m) ? $m[1] : '';
+};
+check('every weight in one file, if the browser found that it really has them', $weight(['every_weight' => '1']) === '100 1000' && $weight([]) === '400');
 $bad = fn(array $files, string $name = 'x') => $rest('POST', 'admin/fonts', $boss, ['name' => $name], $files);
 $own_count = fn() => count(preg_grep('/^own/', $folders()));
 check('a file that is no font', ($r = $bad(['regular' => '<?php echo 1;']))['status'] === 400 && $r['data']['data']['field'] === 'regular' && $bad(['regular' => $dm, 'bold' => 'x'])['data']['data']['field'] === 'bold');

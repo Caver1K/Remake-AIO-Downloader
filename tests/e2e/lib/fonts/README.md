@@ -1,0 +1,1 @@
+Two tiny parts of [DM Sans](https://github.com/googlefonts/dm-fonts) with only the letters of "Hamburg 0123", made for the tests: one file with every weight, one that varies only in size. License: [SIL Open Font License 1.1](../../../../aio-downloader/assets/fonts/dm-sans/OFL.txt).

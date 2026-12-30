@@ -25,6 +25,26 @@ class AIO_Settings {
 
 	/** Changes only the given settings. Tokens never leave the server, so they come as add_tokens (a list) and remove_token (the id from AIO_Github). @return true|WP_Error */
 	public static function set(array $values) {
+		$new = self::changed($values);
+		if (!is_wp_error($new) && isset($values['font'])) {
+			$ready = AIO_Fonts::prepare($new['font']);
+			if (is_wp_error($ready)) {
+				return $ready;
+			}
+			// Fetching a font takes a while. What someone else saved in the meantime has to stay.
+			wp_cache_delete(self::OPTION, 'options');
+			wp_cache_delete('notoptions', 'options');
+			$new = self::changed($values);
+		}
+		if (is_wp_error($new)) {
+			return $new;
+		}
+		update_option(self::OPTION, $new, false);
+		return true;
+	}
+
+	/** All settings with the new values, not saved yet. @return array|WP_Error */
+	private static function changed(array $values) {
 		$new = self::all();
 		foreach (['max_mb' => [1, 2000], 'proxy_slots' => [1, 50], 'zip_wait' => [0, 3600], 'cache_mb' => [100, 100000]] as $key => [$min, $max]) {
 			if (isset($values[$key])) {
@@ -82,16 +102,10 @@ class AIO_Settings {
 		if (count($new['github_tokens']) > self::MOST_TOKENS) {
 			return self::invalid('add_tokens.0', 'There can be at most ' . self::MOST_TOKENS . ' GitHub tokens.');
 		}
-		if (isset($values['font'])) { // Last, because it may be fetched now.
-			$font = is_string($values['font']) ? $values['font'] : AIO_Fonts::DEFAULT;
-			$ready = AIO_Fonts::prepare($font);
-			if (is_wp_error($ready)) {
-				return $ready;
-			}
-			$new['font'] = $font;
+		if (isset($values['font'])) {
+			$new['font'] = is_string($values['font']) ? $values['font'] : AIO_Fonts::DEFAULT;
 		}
-		update_option(self::OPTION, $new, false);
-		return true;
+		return $new;
 	}
 
 	private static function invalid(string $field, string $message): WP_Error {

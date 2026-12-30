@@ -440,7 +440,7 @@ class AIO_Rest {
 	}
 
 	private static function add_font($request) {
-		$id = AIO_Fonts::add($request['name'], $request->get_file_params());
+		$id = AIO_Fonts::add($request['name'], $request->get_file_params(), (bool) $request['every_weight']);
 		return is_wp_error($id) ? $id : ['id' => $id] + AIO_Fonts::state();
 	}
 

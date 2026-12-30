@@ -496,7 +496,7 @@ The tutorial where visitors choose their console is in the **Settings**. Further
 1. Click **Choose font**. The search finds fonts by their name, **Kind** shows only one sort, and **Preview text** shows your own words in every font.
 2. Click a font, then **Save settings**. Your site gets the files of the font at that moment, which can take some seconds. If that fails, visitors keep the font they had.
 
-- **More than 3,000 fonts** come from [Fontsource](https://fontsource.org), which has all of Google Fonts and many others. They are free to use on websites.
+- **More than 3,000 fonts** come from [Fontsource](https://fontsource.org), which has nearly all of Google Fonts and many others. They are free to use on websites. Fonts whose letters nobody can read, such as barcodes and emojis, are left out.
 - **Your own fonts:** click **Import a font** in the same window. WOFF2, WOFF, TTF and OTF work, with a second file for bold if you have one. The license of the font has to allow using it on a website. Your fonts stay on the site until you delete them with the **✕**.
 - **Same as the website** loads no font and uses that of your theme.
 - **Privacy:** visitors get the font only from your site, never from Fontsource or Google. Only the previews in the window come from there, straight into the browser of the person who opens it.
@@ -544,7 +544,7 @@ Off at first. Switch it on per console under **Edit console > Write straight to 
 | This site's disk is nearly full | Free some space, or click **Empty cache** in the settings |
 | The host sent something that is not an archive | The link is wrong, or the file was downloaded too often today. For a file that is not an archive, untick **Unpack archives** |
 | The file is larger than the limit of ... MB | Raise **Largest file in MB** in the settings |
-| This font could not be fetched | Your server cannot reach `api.fontsource.org` or `cdn.jsdelivr.net` at the moment. Try again later, or download the font yourself and import it |
+| This font could not be fetched | Your server cannot reach `api.fontsource.org` or `cdn.jsdelivr.net` at the moment. The error log of the server says more. Try again later, or download the font yourself and import it |
 | This site could not store the file | The server's disk is full, or WordPress may not write in `wp-content/uploads` |
 | A new version does not show up | The last check was less than 10 minutes ago. Click **Update cache** in the console |
 | The host ... was not found | The server cannot reach that host. Check the address and the server's internet connection |

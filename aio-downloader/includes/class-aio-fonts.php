@@ -38,7 +38,8 @@ class AIO_Fonts {
 		}
 		$folder = $id === self::DEFAULT ? AIO_DIR . 'assets/fonts/' . self::DEFAULT : self::dir() . "/$id";
 		$font = is_file("$folder/font.json") && is_file("$folder/font.css") ? json_decode((string) file_get_contents("$folder/font.json"), true) : null;
-		return is_array($font) ? ['id' => $id] + $font : null;
+		$missing = array_filter($font['faces'] ?? [], fn($face) => !is_file("$folder/{$face['file']}"));
+		return is_array($font) && !$missing ? ['id' => $id] + $font : null;
 	}
 
 	/** The font visitors see. Null: that of the website. If its files are gone, it is DM Sans. */
@@ -94,13 +95,18 @@ class AIO_Fonts {
 			return self::error('This font is not in the catalogue any more. Please choose another one.');
 		}
 		$font = is_string($reply) ? json_decode($reply, true) : null;
-		$weights = self::weights(array_filter((array) ($font['weights'] ?? []), 'is_int'));
 		$name = is_string($font['family'] ?? null) ? sanitize_text_field($font['family']) : '';
 		$failed = self::error('This font could not be fetched. Visitors still see the one before. Please try again in a few minutes, or choose another one.', 502);
-		if ($name === '' || !$weights) {
+		if ($name === '' || !is_array($font['variants'] ?? null)) {
 			return $failed;
 		}
-		$style = in_array('normal', (array) ($font['styles'] ?? []), true) ? 'normal' : 'italic';
+		// The catalogue also names weights and styles that have no files.
+		$with = fn(string $style) => array_filter(array_keys($font['variants']), fn($weight) => is_int($weight) && !empty($font['variants'][$weight][$style]));
+		$style = $with('normal') ? 'normal' : 'italic';
+		$weights = self::weights($with($style));
+		if (!$weights) {
+			return self::error('The catalogue has no files of this font. Please choose another one.');
+		}
 		$main = isset($font['variants'][$weights[0]][$style]['latin']) ? 'latin' : (string) ($font['defSubset'] ?? '');
 		$files = [];
 		$faces = [];
@@ -145,9 +151,10 @@ class AIO_Fonts {
 	/**
 	 * Adds an own font.
 	 * @param array $uploads regular and maybe bold, each as PHP describes an uploaded file
+	 * @param bool $every_weight The browser found that the regular file has all weights. A variable font can also vary in something else.
 	 * @return string|WP_Error its id
 	 */
-	public static function add(string $name, array $uploads) {
+	public static function add(string $name, array $uploads, bool $every_weight = false) {
 		$name = sanitize_text_field($name);
 		if ($name === '' || mb_strlen($name) > 60) {
 			return self::error('Give the font a name with at most 60 characters.', 400, 'name');
@@ -177,8 +184,7 @@ class AIO_Fonts {
 			}
 			$file = "$part-" . substr(md5($bytes), 0, 8) . ".{$kind['ending']}";
 			$files[$file] = $bytes;
-			// A file with all weights is enough. With a file for bold, each has only its own.
-			$faces[] = ['file' => $file, 'weight' => $kind['variable'] && !$has_bold ? '100 1000' : $weight, 'style' => 'normal', 'range' => '', 'main' => true];
+			$faces[] = ['file' => $file, 'weight' => $every_weight && $kind['variable'] && !$has_bold ? '100 1000' : $weight, 'style' => 'normal', 'range' => '', 'main' => true];
 		}
 		$id = self::OWN . bin2hex(random_bytes(4));
 		$done = self::store($id, $name, '', $faces, $files);
@@ -222,14 +228,16 @@ class AIO_Fonts {
 		$css = self::css($category, $faces);
 		$main = array_column(array_filter($faces, fn($face) => $face['main']), 'file');
 		$sum = fn(array $names) => array_sum(array_map(fn($name) => strlen($files[$name]), $names));
+		$size = $sum(array_keys($files));
+		$visitors = strlen($css) + $sum(array_unique($main));
 		$files['font.css'] = $css;
 		$files['font.json'] = wp_json_encode([
-			'name' => $name, 'category' => $category, 'version' => substr(md5($css), 0, 8), 'size' => $sum(array_keys(array_diff_key($files, ['font.css' => 1]))),
-			'visitors' => strlen($css) + $sum(array_unique($main)), 'preview' => $main[0] ?? $faces[0]['file'], 'faces' => $faces,
+			'name' => $name, 'category' => $category, 'version' => substr(md5($css), 0, 8), 'size' => $size, 'visitors' => $visitors,
+			'preview' => $main[0] ?? $faces[0]['file'], 'faces' => $faces,
 		]);
 		$new = self::dir() . '/.new-' . bin2hex(random_bytes(6));
 		$place = self::dir() . "/$id";
-		$ok = AIO_Cache::has_room($sum(array_keys($files))) && wp_mkdir_p($new);
+		$ok = AIO_Cache::has_room(array_sum(array_map('strlen', $files))) && wp_mkdir_p($new);
 		foreach ($files as $file => $bytes) {
 			$ok = $ok && file_put_contents("$new/$file", $bytes) === strlen($bytes);
 		}
