@@ -1031,3 +1031,22 @@ test('programs for the PC come before the card is ejected', async () => {
 	await Promise.all([page.waitForEvent('download'), button('Download ZIP').click()]);
 	assert.deepEqual(await page.locator('.aio-next li strong').allInnerTexts(), ['Extract the zip.', 'Programs for your PC.', 'Eject the SD card.', 'Follow the guide.']);
 });
+
+test('the font: DM Sans from this site for everything except the log, and nobody else is asked', async () => {
+	const hosts = new Set();
+	const fonts = [];
+	page.on('request', request => { hosts.add(new URL(request.url()).host); /\.woff2/.test(request.url()) && fonts.push(request.url()); });
+	await open();
+	await page.evaluate(() => document.fonts.ready);
+	const fontOf = selector => page.locator(selector).first().evaluate(node => getComputedStyle(node).fontFamily);
+	for (const selector of ['.aio', '.aio h2', '.aio .aio-item-name', '.aio button', '.aio .aio-made-by']) {
+		assert.match(await fontOf(selector), /^"AIO Downloader", sans-serif$/, selector);
+	}
+	assert.doesNotMatch(await fontOf('.aio-log'), /AIO Downloader/);
+	assert.ok(await page.evaluate(() => [...document.fonts].some(({ family, status }) => /AIO Downloader/.test(family) && status === 'loaded')));
+	assert.ok(fonts.some(url => /dm-sans\/latin-400\.woff2/.test(url)) && fonts.every(url => url.startsWith(SITE)), fonts.join());
+	assert.ok(![...hosts].some(host => /fontsource|jsdelivr|googleapis|gstatic/.test(host)), [...hosts].join());
+	await button('Browse Open Shop Channel').click();
+	assert.match(await fontOf('.aio-shop h3'), /AIO Downloader/);
+	assert.match(await fontOf('.aio-shop input'), /AIO Downloader/);
+});

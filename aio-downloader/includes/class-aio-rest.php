@@ -50,6 +50,8 @@ class AIO_Rest {
 		self::route('GET', '/admin/settings', $admin, 'settings');
 		self::route('POST', '/admin/settings', $admin, 'change_settings');
 		self::route('DELETE', '/admin/cache', $admin, 'empty_cache');
+		self::route('POST', '/admin/fonts', $admin, 'add_font', ['name']);
+		self::route('DELETE', '/admin/fonts/(?P<id>[a-z0-9.]+)', $admin, 'delete_font');
 	}
 
 	private static function route(string $method, string $path, callable $allowed, string $callback, array $texts = []): void {
@@ -418,6 +420,7 @@ class AIO_Rest {
 		unset($settings['github_tokens']); // They stay on the server.
 		$settings['texts'] = (object) $settings['texts']; // An empty list would become [].
 		$settings['cache_size'] = AIO_Cache::size();
+		$settings['fonts'] = AIO_Fonts::state();
 		$settings['github'] = AIO_Github::left();
 		$settings['plugin'] = AIO_Updates::state();
 		$settings['traffic'] = AIO_Traffic::summary();
@@ -427,12 +430,23 @@ class AIO_Rest {
 	}
 
 	private static function change_settings($request) {
-		$texts = AIO_Settings::get('texts');
+		$parts = fn() => [AIO_Settings::get('texts'), AIO_Fonts::current()];
+		$before = $parts();
 		$done = AIO_Settings::set((array) $request->get_json_params());
-		if ($texts !== AIO_Settings::get('texts')) {
+		if ($before !== $parts()) {
 			AIO_Assets::empty_page_caches(); // They are part of the page itself.
 		}
 		return is_wp_error($done) ? $done : self::settings();
+	}
+
+	private static function add_font($request) {
+		$id = AIO_Fonts::add($request['name'], $request->get_file_params());
+		return is_wp_error($id) ? $id : ['id' => $id] + AIO_Fonts::state();
+	}
+
+	private static function delete_font($request) {
+		$done = AIO_Fonts::delete($request['id']);
+		return is_wp_error($done) ? $done : AIO_Fonts::state();
 	}
 
 	private static function empty_cache(): array {

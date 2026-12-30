@@ -3,7 +3,7 @@ defined('ABSPATH') || exit;
 
 class AIO_Settings {
 	const OPTION = 'aio_settings';
-	const DEFAULTS = ['github_tokens' => [], 'max_mb' => 500, 'proxy_slots' => 2, 'zip_wait' => 60, 'cache_mb' => 2000, 'page_id' => 0, 'delete_data' => false, 'choice_help' => ['title' => '', 'text' => '', 'endTitle' => '', 'endText' => ''], 'texts' => []];
+	const DEFAULTS = ['github_tokens' => [], 'max_mb' => 500, 'proxy_slots' => 2, 'zip_wait' => 60, 'cache_mb' => 2000, 'page_id' => 0, 'delete_data' => false, 'font' => AIO_Fonts::DEFAULT, 'choice_help' => ['title' => '', 'text' => '', 'endTitle' => '', 'endText' => ''], 'texts' => []];
 
 	public static function all(): array {
 		$saved = (array) get_option(self::OPTION, []);
@@ -81,6 +81,14 @@ class AIO_Settings {
 		}
 		if (count($new['github_tokens']) > self::MOST_TOKENS) {
 			return self::invalid('add_tokens.0', 'There can be at most ' . self::MOST_TOKENS . ' GitHub tokens.');
+		}
+		if (isset($values['font'])) { // Last, because it may be fetched now.
+			$font = is_string($values['font']) ? $values['font'] : AIO_Fonts::DEFAULT;
+			$ready = AIO_Fonts::prepare($font);
+			if (is_wp_error($ready)) {
+				return $ready;
+			}
+			$new['font'] = $font;
 		}
 		update_option(self::OPTION, $new, false);
 		return true;

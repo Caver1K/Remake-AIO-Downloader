@@ -2,6 +2,12 @@
 
 The release on GitHub shows the part of its version.
 
+## 1.1.0
+
+- **Font of the download page:** choose one of more than 3,000 under **Settings > Font**, with a search and a preview, or import your own.
+- **DM Sans is the new default**, the font of funkyscott47.com. Choose **Same as the website** to get the font of your theme back.
+- Every font is stored on the site itself, so visitors load nothing from another company.
+
 ## 1.0.0
 
 The first public version.

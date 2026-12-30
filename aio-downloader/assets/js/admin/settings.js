@@ -3,6 +3,7 @@ import { el } from '#aio/browser';
 import { formatSize } from '#aio/download';
 import { CHOICE, choiceTexts } from '#aio/help';
 import { GROUPS, ownTexts, TEXTS } from '#aio/texts';
+import { fontView } from '#aio-admin/fonts';
 import { ask, button, checkField, clearFields, markField, run, selectField, signButton, textField, toast } from '#aio-admin/ui';
 
 const MONTH = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -61,9 +62,10 @@ export async function settingsView(app) {
 	let typed = {}; // What is not saved yet. Buttons that do something else leave it alone.
 	let typedChoice = {};
 	let typedTexts = {};
+	let pickedFont = null;
 	const open = new Set(); // Groups of texts.
 	let newTokens = [''];
-	app.unsaved = () => newTokens.some(token => token.trim()) || Object.keys({ ...typed, ...typedChoice, ...typedTexts }).length > 0;
+	app.unsaved = () => newTokens.some(token => token.trim()) || pickedFont !== null || Object.keys({ ...typed, ...typedChoice, ...typedTexts }).length > 0;
 	draw(now);
 	return content;
 
@@ -75,11 +77,12 @@ export async function settingsView(app) {
 		const choiceField = (key, label, options) => textField(label, choice[key], text => { choice[key] = typedChoice[key] = text; }, { name: `choice_help.${key}`, ...options });
 		const texts = { ...TEXTS, ...settings.texts, ...typedTexts };
 		const saveAll = event => run(event.target, async () => {
-			toast('');
+			toast(pickedFont?.url ? 'Saving, and getting the font...' : '');
 			const choiceHelp = Object.fromEntries(Object.entries(choice).map(([key, text]) => [key, text.trim() === CHOICE[key] ? '' : text]));
 			clearFields(content);
-			const saved = await app.api('POST', '/admin/settings', { ...typed, choice_help: choiceHelp, texts: ownTexts(texts), add_tokens: newTokens })
+			const saved = await app.api('POST', '/admin/settings', { ...typed, ...(pickedFont && { font: pickedFont.id }), choice_help: choiceHelp, texts: ownTexts(texts), add_tokens: newTokens })
 				.catch(error => {
+					toast('');
 					if (!markField(content, error.field, error.message)) {
 						throw error;
 					}
@@ -90,6 +93,7 @@ export async function settingsView(app) {
 			typed = {};
 			typedChoice = {};
 			typedTexts = {};
+			pickedFont = null;
 			newTokens = [''];
 			draw(saved);
 			toast('Saved');
@@ -105,6 +109,7 @@ export async function settingsView(app) {
 			el('div', { class: 'aio-settings' },
 				selectField('Download page', String(value('page_id')), [['0', 'Not chosen yet'], ...settings.pages.map(({ id, title }) => [String(id), title])],
 					id => { typed.page_id = Number(id); }, { help: 'The page with the shortcode [aio_downloader]. Used for the test page and for preset links.' }),
+				fontView(app.api, settings, pickedFont, font => { pickedFont = font; draw(settings); content.querySelector('[data-field="font"]').focus(); }),
 				tokenFields(saved.length > 0),
 				...(saved.length ? saved.map(one => el('div', { class: 'aio-row aio-token' },
 					el('span', { class: 'aio-row-name' }, `Token …${one.end}`),

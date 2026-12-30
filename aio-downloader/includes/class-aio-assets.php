@@ -26,7 +26,7 @@ class AIO_Assets {
 		'tour' => ['browser', 'help', 'texts'],
 	];
 	/** The panel. "main" starts the others. */
-	const ADMIN = ['ui', 'consoles', 'items', 'files', 'places', 'pickers', 'checks', 'users', 'settings', 'transfer', 'transfer-panel'];
+	const ADMIN = ['ui', 'consoles', 'items', 'files', 'places', 'pickers', 'checks', 'users', 'fonts', 'settings', 'transfer', 'transfer-panel'];
 
 	public static function register(): void {
 		foreach (self::CORE as $name => $needs) {

@@ -200,7 +200,7 @@ The site uses port 8080. If another program already uses it, change `AIO_PORT` i
 
 Open [Releases](https://github.com/Caver1K/Remake-AIO-Downloader/releases) and download `aio-downloader-....zip` from the newest one.
 
-You can also make it yourself: run `dev\setup.bat zip` on Windows or `dev/setup.sh zip` on any other system. The zip is then in the folder `dist`, for example `dist/aio-downloader-1.0.0.zip`.
+You can also make it yourself: run `dev\setup.bat zip` on Windows or `dev/setup.sh zip` on any other system. The zip is then in the folder `dist`, for example `dist/aio-downloader-1.1.0.zip`.
 
 Do not use the zip from GitHub's green **Code** button or a release's **Source code**. It holds the whole project, and WordPress cannot install that.
 
@@ -368,7 +368,7 @@ The vWii is the Wii mode of the Wii U. It has its own list because it needs othe
 
 WordPress looks for a new version twice a day and shows it under **Plugins**, like for every other plugin. Click **Update now** there, or open **AIO Downloader > Settings**: at the bottom you see your version and the button to update. **Look for updates** asks right away. With **Enable auto-updates** under **Plugins**, WordPress updates it by itself. Only a WordPress administrator can update the plugin, not an AIO admin.
 
-All consoles, users and settings stay. The lists you already have are not changed. They also stay when you delete the plugin, unless **Delete everything when the plugin is deleted** is ticked in the settings.
+All consoles, users, settings and fonts stay. The lists you already have are not changed. They also stay when you delete the plugin, unless **Delete everything when the plugin is deleted** is ticked in the settings.
 
 - WordPress gets the new version from the releases of this repository. It asks GitHub without your token, and uses that only if GitHub allows no more lookups without one.
 - The local site is never updated this way, because it uses the files of the repository. Get the newest files there with `git pull`.
@@ -456,6 +456,7 @@ Files that go through the site (GitHub, Google Drive, and direct links and homeb
 ### What visitors see
 
 - **The look of funkyscott47.com.** Dark glass in front of a galaxy. If the site has these colors itself (`--g-text`, `--g-muted`, `--g-accent`, `--g-border` and `--g-glass` in its CSS), they are used and the background of the site shines through.
+- **DM Sans as the font**, or [another one](#the-font). It comes from your site.
 - **Your sections, in your order.** The page shows the sections and downloads exactly as they are in the panel, wherever a file comes from. The button of the homebrew store is above them, and apps a visitor adds with it are right below the button in *Added by you*.
 - **Browse a homebrew store.** Visitors can look through everything a homebrew store has for their console and add apps to their zip. The list and the apps come straight from the store, so they cost no traffic on your server. Without a change, that is the Open Shop Channel, and the button **Browse Open Shop Channel** is there if your list has at least one app from it. Under **Edit console > Homebrew store API** you can switch it off, change its text, and enter the address of another store (API). It needs the same format as <https://hbb1.oscwii.org/api/v4/contents>. If its server refuses downloads for other websites, tick **Send it through this site (CORS proxy)**. The panel tells you so when you save. Its list and the chosen apps then use the traffic of your server, with the same stored copies and limits as other files that go through it.
 - **Size of the zip.** For files that go through your server, the page shows the size of the stored copy. If there is none, it shows the size the last link check found. After an update of the plugin, the daily check starts within a few minutes.
@@ -487,6 +488,20 @@ The tutorial where visitors choose their console is in the **Settings**. Further
 - **Edit "What now?"** in a console changes the steps that visitors see when their zip is ready: titles, texts and order. Untick **Show this step** to leave one out, and add your own with **Add a step**. Each step is only shown when it fits, for example *Eject the SD card* only if something is for the console.
 - **Settings > Texts on the page** has every other text and button of the page, for all consoles at once. Messages of the server and of the hosts, such as *The host answered with error 404*, cannot be changed.
 - Names, descriptions, sections and presets are changed in the console itself. An empty field always means the built-in text.
+
+### The font
+
+**Settings > Font** changes the font of the whole download page. Only the log keeps its own, and the panel stays as it is.
+
+1. Click **Choose font**. The search finds fonts by their name, **Kind** shows only one sort, and **Preview text** shows your own words in every font.
+2. Click a font, then **Save settings**. Your site gets the files of the font at that moment, which can take some seconds. If that fails, visitors keep the font they had.
+
+- **More than 3,000 fonts** come from [Fontsource](https://fontsource.org), which has all of Google Fonts and many others. They are free to use on websites.
+- **Your own fonts:** click **Import a font** in the same window. WOFF2, WOFF, TTF and OTF work, with a second file for bold if you have one. The license of the font has to allow using it on a website. Your fonts stay on the site until you delete them with the **✕**.
+- **Same as the website** loads no font and uses that of your theme.
+- **Privacy:** visitors get the font only from your site, never from Fontsource or Google. Only the previews in the window come from there, straight into the browser of the person who opens it.
+- **Traffic:** most fonts are 20 to 60 KB for each visitor, once. The settings show the number for the chosen one. A font with a single weight has no real bold, so browsers thicken it themselves.
+- The files are in `wp-content/uploads/aio-downloader-fonts`. DM Sans is in the plugin itself.
 
 ### Writing straight to the SD card
 
@@ -529,6 +544,7 @@ Off at first. Switch it on per console under **Edit console > Write straight to 
 | This site's disk is nearly full | Free some space, or click **Empty cache** in the settings |
 | The host sent something that is not an archive | The link is wrong, or the file was downloaded too often today. For a file that is not an archive, untick **Unpack archives** |
 | The file is larger than the limit of ... MB | Raise **Largest file in MB** in the settings |
+| This font could not be fetched | Your server cannot reach `api.fontsource.org` or `cdn.jsdelivr.net` at the moment. Try again later, or download the font yourself and import it |
 | This site could not store the file | The server's disk is full, or WordPress may not write in `wp-content/uploads` |
 | A new version does not show up | The last check was less than 10 minutes ago. Click **Update cache** in the console |
 | The host ... was not found | The server cannot reach that host. Check the address and the server's internet connection |
@@ -553,6 +569,6 @@ The page looks old or does not load after an update: empty the cache of your cac
 
 ## Credits and license
 
-Made from [AIO-Downloader](https://github.com/Caver1K/AIO-Downloader) by Caver1K and its fork [repo](https://github.com/terese-i-kassan/repo) by terese-i-kassan. Uses [JSZip](https://github.com/Stuk/jszip) and [7z-wasm](https://github.com/use-strict/7z-wasm). License: [GPLv3](LICENSE).
+Made from [AIO-Downloader](https://github.com/Caver1K/AIO-Downloader) by Caver1K and its fork [repo](https://github.com/terese-i-kassan/repo) by terese-i-kassan. Uses [JSZip](https://github.com/Stuk/jszip), [7z-wasm](https://github.com/use-strict/7z-wasm) and the font [DM Sans](https://github.com/googlefonts/dm-fonts). License: [GPLv3](LICENSE).
 
 The apps and tools in the lists belong to their makers. This project only links to them.

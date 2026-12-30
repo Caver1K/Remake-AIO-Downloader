@@ -203,6 +203,109 @@ test('settings: see and empty the stored files', async () => {
 	await page.getByText('At the moment: 0 bytes').waitFor();
 });
 
+const DM_SANS = new URL('../../aio-downloader/assets/fonts/dm-sans/latin-400.woff2', import.meta.url).pathname;
+/** The catalogue of fonts, made up. Every preview is DM Sans. */
+const fakeFonts = async (fonts = [['roboto', 'Roboto'], ['lobster', 'Lobster', { category: 'display' }], ['ivrit', 'Ivrit', { subsets: ['hebrew'], defSubset: 'hebrew' }], ...Array.from({ length: 200 }, (_, i) => [`font-${i}`, `Font ${String(i).padStart(3, '0')}`])]) => {
+	const asked = [];
+	const headers = { 'Access-Control-Allow-Origin': '*' };
+	await page.route('https://api.fontsource.org/**', route => (fonts ? route.fulfill({ headers, json: fonts.map(([id, family, more]) => ({ id, family, category: 'sans-serif', subsets: ['latin'], defSubset: 'latin', weights: [400], styles: ['normal'], ...more })) }) : route.abort()));
+	await page.route('https://cdn.jsdelivr.net/**', route => { asked.push(route.request().url()); return route.fulfill({ headers, path: DM_SANS, contentType: 'font/woff2' }); });
+	return asked;
+};
+
+test('settings: search a font, see it before visitors do, and save it', async () => {
+	const asked = await fakeFonts();
+	await page.goto(`${PANEL}#settings`);
+	const part = page.getByRole('group', { name: 'Font', exact: true });
+	await part.getByText('DM Sans', { exact: true }).waitFor();
+	await button('Choose font').click();
+	const fonts = top().locator('.aio-font');
+	await top().getByText('205 fonts').waitFor();
+	assert.match(await fonts.first().innerText(), /Same as the website/);
+	assert.match(await fonts.nth(1).innerText(), /DM Sans[\s\S]*Chosen/);
+	await page.waitForTimeout(500);
+	assert.ok(asked.length > 0 && asked.length < 60, `only what can be seen is loaded, not ${asked.length}`);
+	await label('Search').fill('lob');
+	await top().getByText('1 font', { exact: true }).waitFor();
+	await label('Preview text').fill('Hello Wii');
+	assert.match(await fonts.first().innerText(), /Hello Wii/);
+	await label('Search').fill('no such font');
+	await top().getByText('No font fits').waitFor();
+	await label('Search').fill('');
+	await label('Kind').selectOption('display');
+	assert.equal(await fonts.count(), 1);
+	await label('Kind').selectOption('');
+	await label('Search').fill('ivrit');
+	await top().getByText('No Latin letters').waitFor();
+	await label('Search').fill('roboto');
+	await fonts.first().click();
+	await part.getByText('Roboto', { exact: true }).waitFor();
+	await part.getByText('Not saved yet').waitFor();
+
+	let sent;
+	await page.route(/v1\/admin\/settings/, async route => {
+		if (route.request().method() !== 'POST') {
+			return route.continue();
+		}
+		sent = route.request().postDataJSON();
+		return route.fulfill({ status: 400, json: { code: 'aio_invalid', message: 'This font could not be fetched.', data: { status: 400, field: 'font' } } });
+	});
+	await button('Save settings').click();
+	await part.getByText('This font could not be fetched.').waitFor();
+	assert.equal(sent.font, 'roboto');
+	await page.unroute(/v1\/admin\/settings/);
+
+	await button('Choose font').click();
+	await top().locator('.aio-font').first().click();
+	await button('Save settings').click();
+	await toast('Saved');
+	await part.getByText('Same as the website', { exact: true }).waitFor();
+	assert.equal(await part.getByText('Not saved yet').count(), 0);
+	const visitor = await browser.newPage();
+	await visitor.goto(`${SITE}/downloads/`);
+	await visitor.locator('.aio h2').first().waitFor();
+	assert.doesNotMatch(await visitor.locator('.aio').evaluate(node => getComputedStyle(node).fontFamily), /AIO Downloader/);
+	await visitor.close();
+});
+
+test('settings: an own font, without the catalogue', async () => {
+	await fakeFonts(null);
+	await page.goto(`${PANEL}#settings`);
+	await button('Choose font').click();
+	await top().getByText(/The catalogue could not be loaded/).waitFor();
+	await button('Import a font').click();
+	await label('Normal').setInputFiles({ name: 'Broken.woff2', mimeType: 'font/woff2', buffer: Buffer.from('no font') });
+	await button('Import', top()).click();
+	await top().getByText(/not a font/).waitFor();
+	await label('Normal').setInputFiles(DM_SANS);
+	assert.equal(await label('Name').inputValue(), 'latin 400', 'not the name of the broken one');
+	await label('Name').fill('My own');
+	await label('Bold').setInputFiles(DM_SANS);
+	await button('Import', top()).click();
+	const part = page.getByRole('group', { name: 'Font', exact: true });
+	await part.getByText('My own', { exact: true }).waitFor();
+	await button('Save settings').click();
+	await toast('Saved');
+	const visitor = await browser.newPage();
+	const loaded = [];
+	visitor.on('request', request => /\.woff2/.test(request.url()) && !request.url().includes('/themes/') && loaded.push(request.url()));
+	await visitor.goto(`${SITE}/downloads/`);
+	await visitor.locator('.aio h2').first().waitFor();
+	await visitor.evaluate(() => document.fonts.ready);
+	assert.ok(loaded.length > 0 && loaded.every(url => url.startsWith(`${SITE}/wp-content/uploads/aio-downloader-fonts/`)), loaded.join());
+	await visitor.close();
+
+	await button('Choose font').click();
+	assert.equal(await button('Delete My own', top()).isDisabled(), true, 'visitors see it');
+	await top().locator('.aio-font', { hasText: 'DM Sans' }).first().click();
+	await button('Save settings').click();
+	await toast('Saved');
+	await button('Choose font').click();
+	await button('Delete My own', top()).click();
+	await button('Delete', top()).click();
+	await top().locator('.aio-font', { hasText: 'My own' }).waitFor({ state: 'detached' });
+});
+
 test('a new editor can log in and sees only the ticked console', async () => {
 	await page.goto(`${PANEL}#users`);
 	await button('Add user').click();

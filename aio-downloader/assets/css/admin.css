@@ -226,3 +226,14 @@ body {
 	.aio-dialog { border: 1px solid var(--aio-line); }
 	.aio-dialog::backdrop { background: rgb(0 0 0 / .65); }
 }
+
+/* Fonts */
+.aio-font-part { margin: 0 0 16px; padding: 4px 16px 0; border: 1px solid var(--aio-line); border-radius: 12px; }
+.aio-font-part legend { padding: 0 6px; font-weight: 600; }
+.aio-font-sample { font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; }
+.aio-font-filters > .aio-field { flex: 1 1 180px; }
+.aio-font-filters input.regular-text { width: 100%; }
+.aio-font-row { display: flex; align-items: center; gap: 6px; }
+.aio-font { flex: 1; min-width: 0; flex-direction: column; align-items: stretch; gap: 2px; }
+.aio-font[aria-current] { border-color: var(--aio-mark); }
+.aio-font-more { height: 1px; }

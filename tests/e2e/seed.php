@@ -3,6 +3,7 @@
 foreach (AIO_Store::list() as $console) {
 	AIO_Store::delete($console['slug']);
 }
+AIO_Fonts::clear();
 array_map('unlink', [...glob(AIO_Cache::dir() . '/*.json'), ...glob(AIO_Cache::dir() . '/*.bin')]);
 $item = fn(string $id, string $name, array $more = []) => $more + [
 	'id' => $id, 'name' => $name, 'description' => "About $name", 'section' => 'essentials', 'models' => [], 'writesNand' => false,

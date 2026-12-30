@@ -34,10 +34,11 @@ export function createApi({ rest, nonce, newNonce }) {
 		for (const [key, value] of Object.entries(query)) {
 			url.searchParams.set(key, value);
 		}
-		const headers = { ...(nonce && { 'X-WP-Nonce': nonce }), ...(body && { 'Content-Type': 'application/json' }) };
+		const isFiles = body instanceof FormData;
+		const headers = { ...(nonce && { 'X-WP-Nonce': nonce }), ...(body && !isFiles && { 'Content-Type': 'application/json' }) };
 		let response;
 		try {
-			response = await fetch(url, { method, headers, body: body && JSON.stringify(body), cache, credentials: 'same-origin' });
+			response = await fetch(url, { method, headers, body: isFiles ? body : body && JSON.stringify(body), cache, credentials: 'same-origin' });
 		} catch (error) {
 			console.error(method, url.href, error);
 			throw new ApiError('This site could not be reached. Please check your connection.', 'aio_offline');

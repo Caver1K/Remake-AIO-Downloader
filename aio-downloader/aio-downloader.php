@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AIO Downloader
  * Description: Visitors tick the downloads they want and get one zip for their SD card. Everything is managed in a panel.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.7
  * Requires PHP: 8.1
  * Author: Caver1K and terese-i-kassan
@@ -13,12 +13,12 @@
 
 defined('ABSPATH') || exit;
 
-const AIO_VERSION = '1.0.0';
+const AIO_VERSION = '1.1.0';
 define('AIO_FILE', __FILE__);
 define('AIO_DIR', plugin_dir_path(__FILE__));
 define('AIO_URL', plugin_dir_url(__FILE__));
 
-foreach (['schema', 'store', 'access', 'users', 'settings', 'url-guard', 'github', 'resolver', 'updates', 'ticket', 'fetch', 'cache', 'shop', 'links', 'limit', 'traffic', 'proxy', 'rest', 'assets', 'public', 'admin'] as $aio_name) {
+foreach (['schema', 'store', 'access', 'users', 'settings', 'url-guard', 'github', 'resolver', 'updates', 'ticket', 'fetch', 'cache', 'shop', 'fonts', 'links', 'limit', 'traffic', 'proxy', 'rest', 'assets', 'public', 'admin'] as $aio_name) {
 	require AIO_DIR . "includes/class-aio-$aio_name.php";
 }
 
@@ -67,6 +67,7 @@ function aio_new_version(): void {
 add_action('init', 'aio_new_version', 99); // After the caching plugins.
 add_action('aio_tidy', function () {
 	AIO_Cache::tidy();
+	AIO_Fonts::tidy();
 	AIO_Traffic::tidy();
 });
 add_action('aio_check_links', ['AIO_Links', 'start_check']);

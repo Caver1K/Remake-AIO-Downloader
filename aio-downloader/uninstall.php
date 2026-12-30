@@ -20,6 +20,9 @@ if (empty($aio_settings['delete_data'])) {
 	return;
 }
 
+require_once __DIR__ . '/includes/class-aio-fonts.php';
+AIO_Fonts::clear();
+
 require_once ABSPATH . 'wp-admin/includes/user.php';
 foreach (get_users(['meta_key' => 'aio_account', 'meta_value' => '1']) as $aio_user) {
 	if (!user_can($aio_user, 'manage_options')) {
