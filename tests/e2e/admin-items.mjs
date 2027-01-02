@@ -389,7 +389,6 @@ test('the tutorial: every title, text and step can be changed', async () => {
 	await button('Edit tutorial').click();
 	const step = name => panel().getByRole('group', { name });
 	const text = name => step(name).getByLabel('Text', { exact: true });
-	assert.equal(await step(/^Before files are written/).count(), 0, 'this console cannot write to an SD card');
 	assert.match(await text('Presets').inputValue(), /Not sure what you need/);
 	await text('Presets').fill('Click the first one.');
 	await step('Presets').getByLabel('Title').fill('One click');
@@ -810,6 +809,48 @@ test('writing to the SD card is switched on per console', async () => {
 	await saved();
 	await page.goto(`${SITE}/downloads/?aio_test=wii`);
 	await button('Write to SD card').waitFor();
+});
+
+test('the question before files are written to an SD card: one text per console', async () => {
+	await page.addInitScript(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory(); });
+	await logIn(page, 'eddie');
+	const help = async () => (await page.evaluate(async url => (await fetch(url, { headers: { 'X-WP-Nonce': JSON.parse(document.querySelector('#aio-admin').dataset.config).nonce } })).json(), `${SITE}/?rest_route=/aio/v1/admin/console/wii`)).data.help;
+	const ask = async () => {
+		await page.goto(`${SITE}/downloads/?aio_test=wii`);
+		await page.evaluate(async () => { await (await navigator.storage.getDirectory()).getFileHandle('old.txt', { create: true }); });
+		await page.getByRole('checkbox', { name: /^System Writer/ }).check();
+		await button('Write to SD card').click();
+		const text = await page.getByRole('alert').locator('p').first().innerText();
+		await page.getByRole('alert').getByRole('button', { name: 'Stop' }).click();
+		return text;
+	};
+	const edit = async task => {
+		await openWii();
+		await button('Edit console').click();
+		await task(panel().getByLabel('Question when the card is not empty'));
+		await button('Save as draft', panel()).click();
+		await saved();
+	};
+	await edit(async field => {
+		await enabled('Write straight to the SD card').uncheck();
+		assert.equal(await field.isVisible(), false, 'only when it is switched on');
+		await enabled('Write straight to the SD card').check();
+		assert.equal(await field.inputValue(), 'My own backup text');
+		await field.fill('Is this your Wii card? Then go on.');
+	});
+	const { backup, ...others } = await help();
+	assert.equal(backup, 'Is this your Wii card? Then go on.');
+	assert.equal(others.guideName, 'My guide', 'the other texts stay');
+	assert.equal(await ask(), 'Is this your Wii card? Then go on.', 'nothing else before or after it');
+
+	await edit(field => field.fill(''));
+	const usual = await ask();
+	assert.match(usual, /^Make a backup before you go on\. Copy everything[\s\S]*The guide shows how\.$/);
+	await edit(async field => assert.equal(await field.inputValue(), usual));
+	assert.equal((await help()).backup, '', 'the built-in text is not saved as an own one');
+	await openWii();
+	await button('Edit tutorial').click();
+	assert.equal(await panel().getByRole('group', { name: /SD card that is not empty/ }).count(), 0, 'it is no step of the tutorial');
 });
 
 /** Next to the side panel, which is at the right. */

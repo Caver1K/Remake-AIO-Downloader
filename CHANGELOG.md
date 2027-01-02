@@ -2,6 +2,11 @@
 
 The release on GitHub shows the part of its version.
 
+## 1.1.2
+
+- **Writing to the SD card:** the whole question that visitors see when their card is not empty can be changed for each console, under **Edit console > Write straight to the SD card**. It was in two places before: the first sentence in the settings, for all consoles together, and the rest at the end of **Edit tutorial**.
+- **Fixed:** writing to the SD card stopped with "Name is not allowed" in Chrome on Windows, for example with Nintendont and Priiloader. Browsers do not let websites write files like `.ini`. Everything else is now written, and these files come as a small zip that visitors extract onto the card too.
+
 ## 1.1.1
 
 - **Older browsers:** the page did not load in browsers from before 2024, such as Kiwi Browser, if the guide of the console is a video with chapters. In the panel, some buttons did not work there, and parts of it were white.

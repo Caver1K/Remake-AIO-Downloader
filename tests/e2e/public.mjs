@@ -593,7 +593,7 @@ test('writes to the SD card, and asks before it replaces files', async () => {
 	await page.reload();
 	await box('For both').check();
 	await write.click();
-	await page.getByRole('alert').getByText('Make a backup before you go on').waitFor();
+	await page.getByRole('alert').getByText('My own backup text', { exact: true }).waitFor();
 	await button('Continue').click();
 	await page.getByRole('alert').getByText('apps/both/boot.dol').waitFor();
 	await button('Keep the old ones').click();
@@ -605,6 +605,43 @@ test('writes to the SD card, and asks before it replaces files', async () => {
 	await page.getByText('1 file was written to your SD card.').waitFor();
 	assert.match((await read())[0], /version 2/);
 	assert.equal(await button('Download ZIP').count(), 1, 'the zip stays available');
+});
+
+test('files that the browser does not write to an SD card come as a small zip', async () => {
+	await page.addInitScript(() => {
+		window.showDirectoryPicker = () => navigator.storage.getDirectory();
+		const { getFileHandle } = FileSystemDirectoryHandle.prototype; // Chrome on Windows refuses these, but not in a made-up folder.
+		FileSystemDirectoryHandle.prototype.getFileHandle = function (name, options) {
+			return /\.(ini|cfg)$/i.test(name) ? Promise.reject(new TypeError("Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': Name is not allowed.")) : getFileHandle.call(this, name, options);
+		};
+	});
+	let extra = { 'controllers/1.ini': 'one', 'controllers/2.INI': 'two', 'controllers/3.cfg': 'three' };
+	shop.zip = async route => route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/zip' }, body: await zipOf({ 'apps/both/boot.dol': 'program', ...extra }) });
+	await open('/downloads/?aio=two');
+	await box('For both').check();
+	const [download] = await Promise.all([page.waitForEvent('download'), button('Write to SD card').click()]);
+	const { name, files, zip } = await readDownload(download);
+	assert.match(name, /^[\w-]+-rest-\d{4}-\d\d-\d\d\.zip$/);
+	assert.deepEqual(files, Object.keys(extra));
+	assert.equal(await zip.file('controllers/2.INI').async('string'), 'two');
+	const status = page.locator('.aio-status').first();
+	await status.getByText('1 file was written to your SD card.').waitFor();
+	await status.getByText(`3 files are still missing. Your browser does not let websites write files of this kind (.ini, .cfg). They are in ${name}, which was just saved on your PC. Extract it onto the SD card too.`).waitFor();
+	const steps = page.locator('.aio-next li');
+	assert.match(await steps.first().innerText(), /^Extract the zip\.[\s\S]*Right: E:\\controllers\.\s+Wrong: E:\\[\w-]+-rest-[\d-]+\\controllers\./);
+	assert.match(await steps.nth(1).innerText(), /^Eject the SD card/);
+	await page.getByText('Show log').click();
+	assert.match(await page.locator('.aio-log').innerText(), /WARNING: The browser did not allow: controllers\/1\.ini, controllers\/2\.INI, controllers\/3\.cfg/);
+
+	extra = {};
+	shop.version++;
+	await page.reload();
+	await button('Write to SD card').click();
+	await button('Continue').click();
+	await button('Replace').click();
+	await page.getByText('1 file was written to your SD card.').waitFor();
+	assert.equal(await page.getByText('still missing').count(), 0);
+	assert.deepEqual((await page.locator('.aio-next li strong').allInnerTexts()).slice(0, 1), ['Eject the SD card.']);
 });
 
 test('a folder on the SD card is asked about before anything is downloaded', async () => {

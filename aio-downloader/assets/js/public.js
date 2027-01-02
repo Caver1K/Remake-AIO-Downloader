@@ -1,6 +1,6 @@
 /** The download page. Also used as the test page, which shows the draft. */
 import { createApi, createDeps, el, guessSystem, patiently, picture, save, withLinks } from '#aio/browser';
-import { buildBundle, collectBundle } from '#aio/bundle';
+import { buildBundle, collectBundle, packRest } from '#aio/bundle';
 import { formatSize } from '#aio/download';
 import { chapterLink, contentsOf, fill, FOLDERS, helpTexts, inLines, nextSteps } from '#aio/help';
 import { canWrite, findExisting, isEmpty, looksLikeFolder, writeFiles } from '#aio/sdcard';
@@ -569,8 +569,8 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 			if (result) {
 				const warnings = result.warnings + (gone.length ? 1 : 0);
 				state.done = {
-					title: result.title, zip: result.zip, written: result.written, warnings, leftOut, system: state.system, what: choices(),
-					contents: contentsOf(result.files, now.items, slug),
+					title: result.title, note: result.note, zip: result.zip, written: result.written, warnings, leftOut, system: state.system, what: choices(),
+					contents: { ...contentsOf(result.files, now.items, slug), ...(result.rest && { folder: contentsOf(result.rest, now.items, slug).folder }) },
 				};
 				showDone();
 				next.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -636,7 +636,7 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 			const empty = await isEmpty(root);
 			if (folder || !empty) {
 				const answer = await askInBar(
-					empty ? t('cardCheck') : `${t('cardBackup')} ${texts.backup}`,
+					empty ? t('cardCheck') : texts.backup,
 					folder ? [t('cardFolder', { name: root.name })] : [],
 					[[t('cardGoOn'), 'go'], [t('stop'), 'cancel']]);
 				if (answer === 'cancel') {
@@ -663,20 +663,30 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 				}
 			}
 			const total = options.items.length;
-			await writeFiles(root, files, {
+			const refused = await writeFiles(root, files, {
 				signal: options.signal,
 				onProgress: (written, all) => showProgress({ phase: 'write', percent: 50 + Math.floor(written / all * 50), done: total, total, active: [] }),
 			});
-			addLine({ level: 'info', text: `Done: ${files.length} files written to "${root.name}"` });
-			const kept = existing.size && !files.length ? t('writtenNothing') : t(files.length === 1 ? 'writtenOne' : 'written', { count: files.length });
-			return { title: kept, warnings: bundle.warnings, files: bundle.files, written: true };
+			const count = files.length - refused.length;
+			addLine({ level: 'info', text: `Done: ${count} files written to "${root.name}"` });
+			const done = { title: existing.size && !files.length ? t('writtenNothing') : t(count === 1 ? 'writtenOne' : 'written', { count }), warnings: bundle.warnings, files: bundle.files, written: true };
+			if (!refused.length) {
+				return done;
+			}
+			addLine({ level: 'warning', text: `The browser did not allow: ${refused.map(({ to }) => to).join(', ')}` });
+			const { blob, name } = await packRest(refused, options);
+			save(blob, name);
+			addLine({ level: 'info', text: `They are in ${name}` });
+			const kinds = [...new Set(refused.map(({ to }) => to.match(/\.[^./]+$/)?.[0].toLowerCase() ?? to.split('/').at(-1)))].join(', ');
+			return { ...done, rest: refused, zip: name.replace(/\.zip$/, ''), note: t(refused.length === 1 ? 'cardRestOne' : 'cardRest', { count: refused.length, kinds, name }) };
 		}, 'card');
 	}
 
 	function showDone() {
-		const { title, leftOut, warnings } = state.done;
+		const { title, note, leftOut, warnings } = state.done;
 		status.replaceChildren(
 			el('strong', {}, title),
+			...(note ? [el('br'), note] : []),
 			...(leftOut.length ? [el('br'), t('leftOut', { names: leftOut.join(', ') })] : []),
 			...(warnings ? [el('br'), t(warnings === 1 ? 'warning' : 'warnings', { count: warnings })] : []));
 		next.replaceChildren(...[whatNow(state.done)].filter(Boolean));
@@ -685,7 +695,7 @@ function downloadPage(root, { config, api, slug, load, data, sizes: known, store
 	/** Shown when everything is ready. Every console can have its own steps. */
 	function whatNow({ contents: { folder, pcFolders, onlyPc }, zip = '', written = false, system }) {
 		const fits = {
-			extract: !written && !onlyPc, extractPc: !written && onlyPc, eject: !onlyPc,
+			extract: written ? Boolean(zip) : !onlyPc, extractPc: !written && onlyPc, eject: !onlyPc,
 			programs: pcFolders.length > 0 && (written || !onlyPc), guide: Boolean(texts.guideUrl),
 		};
 		const { title, steps } = nextSteps(slug, data, { folder, zip, system });

@@ -200,7 +200,7 @@ The site uses port 8080. If another program already uses it, change `AIO_PORT` i
 
 Open [Releases](https://github.com/Caver1K/Remake-AIO-Downloader/releases) and download `aio-downloader-....zip` from the newest one.
 
-You can also make it yourself: run `dev\setup.bat zip` on Windows or `dev/setup.sh zip` on any other system. The zip is then in the folder `dist`, for example `dist/aio-downloader-1.1.1.zip`.
+You can also make it yourself: run `dev\setup.bat zip` on Windows or `dev/setup.sh zip` on any other system. The zip is then in the folder `dist`, for example `dist/aio-downloader-1.1.2.zip`.
 
 Do not use the zip from GitHub's green **Code** button or a release's **Source code**. It holds the whole project, and WordPress cannot install that.
 
@@ -507,6 +507,10 @@ The tutorial where visitors choose their console is in the **Settings**. Further
 ### Writing straight to the SD card
 
 Off at first. Switch it on per console under **Edit console > Write straight to the SD card**. Visitors then get a second button next to **Download ZIP**, in browsers that can do it (Chrome, Edge and similar ones on a PC, on an `https` address). It asks before it replaces files.
+
+If the card is not empty, visitors first see a question about a backup. Change its text right below the switch, for each console.
+
+Browsers do not let websites write some kinds of files. In Chrome on Windows these are for example `.ini` and `.cfg`, which Nintendont and Priiloader have. Everything else is written, and those files are saved on the PC as a small zip (`...-rest-....zip`) that visitors extract onto the SD card too. The page tells them so.
 
 ### Traffic
 

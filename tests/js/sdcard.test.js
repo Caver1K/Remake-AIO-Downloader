@@ -21,6 +21,15 @@ function folder(content = {}) {
 		},
 	};
 }
+/** As Chrome on Windows does it, whether the file is there or not. */
+function picky(content) {
+	const root = folder(content);
+	const { getFileHandle, getDirectoryHandle } = root;
+	const check = name => { if (/\.(ini|cfg)$/i.test(name)) throw new TypeError("Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': Name is not allowed."); };
+	root.getFileHandle = async (name, options) => { check(name); return getFileHandle(name, options); };
+	root.getDirectoryHandle = async (name, options) => { check(name); return getDirectoryHandle(name, options); };
+	return root;
+}
 const file = (to, size) => ({ to, bytes: new Uint8Array(size) });
 
 test('writes into folders, and finds what is there already', async () => {
@@ -31,6 +40,17 @@ test('writes into folders, and finds what is there already', async () => {
 	await writeFiles(root, [file('apps/new', 2), file('wad/a/x', 3)], { onProgress: (...step) => steps.push(step) });
 	assert.equal(root.entries.get('wad').entries.get('a').entries.get('x'), 3);
 	assert.deepEqual(steps, [[2, 5], [5, 5]]);
+});
+
+test('files that the browser does not allow are handed back, and the others are written', async () => {
+	const root = picky({ 'old.ini': 1, old: 1 });
+	assert.deepEqual(await findExisting(root, ['old.ini', 'old']), ['old']);
+	const files = [file('a.INI', 1), file('a', 2), file('x.cfg/b', 3), file('b', 4)];
+	const steps = [];
+	assert.deepEqual(await writeFiles(root, files, { onProgress: (...step) => steps.push(step) }), [files[0], files[2]]);
+	assert.deepEqual([...root.entries], [['old.ini', 1], ['old', 1], ['a', 2], ['b', 4]]);
+	assert.deepEqual(steps.at(-1), [10, 10]);
+	assert.deepEqual(await writeFiles(root, [file('c', 1)]), []);
 });
 
 test('says what went wrong, and stops when asked', async () => {

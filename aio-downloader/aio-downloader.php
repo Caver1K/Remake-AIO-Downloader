@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AIO Downloader
  * Description: Visitors tick the downloads they want and get one zip for their SD card. Everything is managed in a panel.
- * Version: 1.1.1
+ * Version: 1.1.2
  * Requires at least: 6.7
  * Requires PHP: 8.1
  * Author: Caver1K and terese-i-kassan
@@ -13,7 +13,7 @@
 
 defined('ABSPATH') || exit;
 
-const AIO_VERSION = '1.1.1';
+const AIO_VERSION = '1.1.2';
 define('AIO_FILE', __FILE__);
 define('AIO_DIR', plugin_dir_path(__FILE__));
 define('AIO_URL', plugin_dir_url(__FILE__));

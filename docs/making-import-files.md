@@ -173,7 +173,7 @@ Leave it out if you only want the built-in texts. All texts are at most 1000 cha
 | --- | --- |
 | `guideName`, `guideUrl` | Name and address of the guide that visitors follow afterwards. The most useful part, so look for a good one. |
 | `about`, `model`, `presets`, `downloads`, `system`, `zip`, `card`, `extract`, `end` | Own texts for the steps: what the page is, the models, the presets, the list, the kind of PC, the zip, writing to the SD card, extracting the zip, and what comes after it. |
-| `backup` | Own text about making a backup. Only shown before files are written to an SD card that is not empty. |
+| `backup` | The whole question, usually about making a backup, that is shown before files are written to an SD card that is not empty. |
 | `titles` | Own titles for the same steps, at most 100 characters each: `{ "end": "Follow the guide" }`. |
 | `hidden` | Steps that are not shown: `["model"]`. |
 | `chapters` | Only if the guide is a video on YouTube: `[{ "time": "2:05", "name": "What you need" }]`. |

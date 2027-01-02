@@ -227,21 +227,32 @@ export async function buildBundle(options) {
 	if (!bundle) {
 		return null;
 	}
-	const zip = new deps.JSZip();
-	for (const { to, bytes } of bundle.files) {
-		zip.file(to, bytes, { createFolders: false });
-	}
 	const step = percent => onProgress({ phase: 'zip', percent: Math.floor(95 + percent / 20), done: items.length, total: items.length, active: [] });
 	step(0);
 	onLog({ level: 'info', text: 'Making the zip' });
-	const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 3 } }, ({ percent }) => step(percent));
+	const blob = await packZip(bundle.files, deps, step);
 	if (signal?.aborted) {
 		onLog({ level: 'info', text: 'Cancelled' });
 		return null;
 	}
-	const name = `${preset?.zipName || data.zipName}-${isoDate(deps.now())}.zip`;
+	const name = `${zipNameOf(options)}-${isoDate(deps.now())}.zip`;
 	onLog({ level: 'info', text: `Done: ${name}, ${bundle.files.length} file${bundle.files.length === 1 ? '' : 's'}, ${formatSize(blob.size)}` });
 	return { blob, name, files: bundle.files, entries: bundle.entries, conflicts: bundle.conflicts, warnings: bundle.warnings };
+}
+
+const zipNameOf = ({ data, preset }) => preset?.zipName || data.zipName;
+
+function packZip(files, { JSZip }, onPercent) {
+	const zip = new JSZip();
+	for (const { to, bytes } of files) {
+		zip.file(to, bytes, { createFolders: false });
+	}
+	return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 3 } }, ({ percent }) => onPercent?.(percent));
+}
+
+/** A zip with the files that could not be written to the card. */
+export async function packRest(files, options) {
+	return { blob: await packZip(files, options.deps), name: `${zipNameOf(options)}-rest-${isoDate(options.deps.now())}.zip` };
 }
 
 function isoDate(date) {

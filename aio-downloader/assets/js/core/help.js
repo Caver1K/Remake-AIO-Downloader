@@ -61,7 +61,7 @@ export const PARTS = { ...STEPS, backup: 'Before files are written to an SD card
  * `shown` tells editors when that is. In every text, {zip}, {folder} and {folders} become the real names.
  */
 export const NEXT = {
-	extract: { title: 'Extract the zip', shown: 'After "Download ZIP".' },
+	extract: { title: 'Extract the zip', shown: 'After "Download ZIP", and after "Write to SD card" if some files came as a zip.' },
 	extractPc: { title: 'Extract the zip on your PC', text: 'It has only programs for your PC, so it does not belong on the SD card. Start the programs on your PC.', shown: 'After "Download ZIP", if the zip has only programs for the PC.' },
 	programs: { title: 'Programs for your PC', text: 'Only for your PC, not for the console: {folders}. Copy this to your PC and start the programs there, never from the SD card.', shown: 'If the zip also has programs for the PC.' },
 	eject: { title: 'Eject the SD card', text: 'Eject it on your PC and put it into your console.', shown: 'If something is for the console.' },
@@ -124,7 +124,7 @@ export function builtInHelp(slug, { folder = FOLDERS[slug] ?? 'apps', zip = 'nam
 		presets: 'Not sure what you need? Close this tutorial afterwards and click a preset here. It ticks everything that belongs together, so one click is enough. You can still change every tick.',
 		downloads: 'Everything with a tick goes into your zip. Below each name you can read what it does. "Writes to system memory" means that the app can change the console itself, so read the guide before you use it.',
 		zip: 'This button puts everything you ticked into one zip file and saves it on your PC, usually in the folder "Downloads". Once something is ticked, its size is shown here too. Keep this page open until it is finished.',
-		backup: 'Copy everything that is already on your SD card to your PC first. The card has to be formatted as FAT32. Most cards of up to 32 GB already are. Formatting deletes everything on the card. Before you use an app that writes to system memory, also make a backup of the console itself. The guide shows how.',
+		backup: 'Make a backup before you go on. Copy everything that is already on your SD card to your PC first. The card has to be formatted as FAT32. Most cards of up to 32 GB already are. Formatting deletes everything on the card. Before you use an app that writes to system memory, also make a backup of the console itself. The guide shows how.',
 		card: 'This writes the files straight to your SD card, without a zip. Put the card into your PC first, click here, and choose the card itself, not a folder on it.',
 		extract: system === 'windows'
 			? `Put the SD card into your PC. Right-click the zip and choose "Extract All". Click "Browse", choose the SD card itself, and click "Extract". Then open the card: ${there}. Right: E:\\${folder}. Wrong: E:\\${zip}${folder && '\\'}${folder}. Your card may have another letter than E.${EJECT}`

@@ -1,7 +1,7 @@
 /** The list of consoles, and the page of one console with its downloads and presets. */
 import { createDeps, el, picture } from '#aio/browser';
 import { collectFiles } from '#aio/bundle';
-import { chapterLines, helpTexts, NEXT, nextSteps, ownHelp, ownNext, PARTS, readChapters, STEPS } from '#aio/help';
+import { chapterLines, helpTexts, NEXT, nextSteps, ownHelp, ownNext, readChapters, STEPS } from '#aio/help';
 import { pathKey } from '#aio/paths';
 import { loadShop, SHOP_LIST } from '#aio/shop';
 import { TEXTS } from '#aio/texts';
@@ -290,6 +290,7 @@ async function tryStore(address) {
 
 function editConsole({ app, draft, save, publish }) {
 	const { items: _, presets: __, help: ___, ...values } = structuredClone(draft.data);
+	const help = helpTexts(draft.slug, draft.data);
 	const used = test => draft.data.items.filter(test).length;
 	const shopProxy = checkField(PROXY, values.shopProxy, on => { values.shopProxy = on; }, {
 		name: 'shopProxy', help: 'Tick this if the store refuses downloads for other websites. The panel tells you when you save. Its list and the chosen apps then use the traffic of your server, but each file is fetched only once for all visitors. The Open Shop Channel does not need it.',
@@ -304,7 +305,10 @@ function editConsole({ app, draft, save, publish }) {
 			textField('Icon', values.icon, text => { values.icon = text; }, { name: 'icon', placeholder: 'https://', help: 'Address of a picture. Can stay empty.' }),
 			textField('Name of the zip', values.zipName, text => { values.zipName = text; }, { name: 'zipName', help: `The date is added by itself: ${draft.data.zipName}-2026-12-31.zip` }),
 			checkField('Visible for visitors', values.visible, on => { values.visible = on; }),
-			switchable('Write straight to the SD card', values.sdCard, on => { values.sdCard = on; }, { help: 'Adds a second button next to "Download ZIP". Only Chrome, Edge and similar browsers on a PC show it. It asks before it replaces files.' }),
+			switchable('Write straight to the SD card', values.sdCard, on => { values.sdCard = on; }, { help: 'Adds a second button next to "Download ZIP". Only Chrome, Edge and similar browsers on a PC show it. It asks before it replaces files.' },
+				textField('Question when the card is not empty', help.backup, text => { help.backup = text; }, {
+					name: 'help.backup', area: 5, help: 'Visitors see it after they chose their SD card, with the buttons "Continue" and "Stop". Empty the field to get the built-in text back.',
+				})),
 			switchable('Homebrew store API', values.shopBrowser, on => { values.shopBrowser = on; },
 				{ help: 'Adds a button for visitors that shows every app of a homebrew store, to add them to the zip. The apps come straight from the store and cost no traffic here, unless you send them through this site.' },
 				textField('Text on the button', values.shopTitle ?? '', text => { values.shopTitle = text; }, { name: 'shopTitle', placeholder: TEXTS.browse }),
@@ -339,7 +343,7 @@ function editConsole({ app, draft, save, publish }) {
 			}
 			fillIds(values.sections);
 			fillIds(values.models);
-			return save(data => Object.assign(data, values));
+			return save(data => Object.assign(data, values, { help: { ...data.help, backup: ownHelp(draft.slug, draft.data, help).backup } }));
 		},
 		publish,
 		extra: app.config.isAdmin ? [button('Delete console', event => run(event.target, async () => {
@@ -386,10 +390,7 @@ function editHelp({ draft, save, publish }) {
 						name: 'help.chapters', area: 10, placeholder: '0:00 Overview',
 						help: 'For a video on YouTube. One in each line, for example "2:05 What you need". You can copy them from below the video.',
 					}),
-				])),
-			data.sdCard && el('fieldset', { class: 'aio-step' },
-				el('legend', {}, PARTS.backup),
-				field('backup', 'Text', { area: 4, help: 'Not a step of the tutorial. It is part of the question after "Write to SD card".' }))),
+				]))),
 		onSave: () => {
 			values.chapters = readChapters(chapters);
 			return save(current => { current.help = { ...current.help, ...ownHelp(slug, data, values) }; });

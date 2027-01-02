@@ -12,6 +12,12 @@ async function folderOf(root, path, create) {
 
 const nameOf = path => path.split('/').at(-1);
 
+/**
+ * Browsers let no website write some kinds of files, in Chrome on Windows for example .ini and .cfg. They say so
+ * as soon as the file is asked for, and no list of these kinds stays right for long.
+ */
+const isRefused = error => error instanceof TypeError;
+
 /** Which of these files are on the card already? */
 export async function findExisting(root, paths) {
 	const found = [];
@@ -20,7 +26,7 @@ export async function findExisting(root, paths) {
 			await (await folderOf(root, path, false)).getFileHandle(nameOf(path));
 			found.push(path);
 		} catch (error) {
-			if (error.name !== 'NotFoundError') {
+			if (error.name !== 'NotFoundError' && !isRefused(error)) {
 				throw explain(error, path);
 			}
 		}
@@ -31,14 +37,23 @@ export async function findExisting(root, paths) {
 /**
  * @param {{to: string, bytes: Uint8Array}[]} files
  * @param {{signal?: AbortSignal, onProgress?: (written: number, total: number) => void}} options
+ * @returns {Promise<object[]>} the files that the browser refused. All others are on the card.
  */
 export async function writeFiles(root, files, { signal, onProgress = () => {} } = {}) {
 	const total = files.reduce((sum, { bytes }) => sum + bytes.length, 0);
+	const refused = [];
 	let written = 0;
-	for (const { to, bytes } of files) {
+	for (const file of files) {
+		const { to, bytes } = file;
 		signal?.throwIfAborted();
 		try {
-			const handle = await (await folderOf(root, to, true)).getFileHandle(nameOf(to), { create: true });
+			const handle = await openFile(root, to);
+			if (!handle) {
+				refused.push(file);
+				written += bytes.length;
+				onProgress(written, total);
+				continue;
+			}
 			const stream = await handle.createWritable();
 			await stream.write(bytes);
 			await stream.close(); // Only now the file on the card is replaced.
@@ -47,6 +62,18 @@ export async function writeFiles(root, files, { signal, onProgress = () => {} } 
 		}
 		written += bytes.length;
 		onProgress(written, total);
+	}
+	return refused;
+}
+
+async function openFile(root, path) {
+	try {
+		return await (await folderOf(root, path, true)).getFileHandle(nameOf(path), { create: true });
+	} catch (error) {
+		if (isRefused(error)) {
+			return null;
+		}
+		throw error;
 	}
 }
 
